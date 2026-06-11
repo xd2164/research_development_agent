@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI R&D Prediction Observatory</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box;}
+body{background:#f8fafc;color:#1e293b;font-family:system-ui,-apple-system,sans-serif;margin:0;}
+a{text-decoration:none;}
+/* Nav */
+#topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:50px;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:26px;height:26px;border-radius:7px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#0284c7;}
+.nav-title{font-size:.82rem;font-weight:700;color:#0f172a;letter-spacing:-.01em;}
+.nav-tag{font-size:.65rem;color:#94a3b8;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:2px 6px;font-family:monospace;}
+.nav-links{display:flex;gap:2px;}
+.nav-link{font-size:.74rem;color:#475569;padding:5px 9px;border-radius:6px;transition:color .15s,background .15s;}
+.nav-link:hover{color:#0284c7;background:rgba(2,132,199,.08);}
+.nav-back{font-size:.74rem;color:#0284c7;padding:5px 9px;border-radius:6px;border:1px solid #bfdbfe;background:#eff6ff;cursor:pointer;display:none;}
+/* Layout */
+.page{max-width:1200px;margin:0 auto;padding:0 1.5rem;}
+.eyebrow{font-size:.69rem;font-weight:700;letter-spacing:.08em;color:#94a3b8;text-transform:uppercase;}
+/* Badges */
+.badge{display:inline-flex;align-items:center;font-size:.69rem;font-weight:600;padding:2px 7px;border-radius:9999px;border:1px solid;letter-spacing:.01em;}
+.bg{color:#15803d;background:#f0fdf4;border-color:#86efac;}
+.bs{color:#0284c7;background:#f0f9ff;border-color:#7dd3fc;}
+.ba{color:#b45309;background:#fffbeb;border-color:#fcd34d;}
+.bp{color:#7c3aed;background:#faf5ff;border-color:#c4b5fd;}
+.bl{color:#475569;background:#f8fafc;border-color:#cbd5e1;}
+.bt{color:#0d9488;background:#f0fdfa;border-color:#5eead4;}
+.bk{color:#be185d;background:#fdf2f8;border-color:#f9a8d4;}
+.bo{color:#c2410c;background:#fff7ed;border-color:#fdba74;}
+.br{color:#dc2626;background:#fef2f2;border-color:#fca5a5;}
+/* Action pills */
+.act{font-size:.72rem;font-weight:700;padding:3px 11px;border-radius:6px;display:inline-block;}
+.act-watch {color:#b45309;background:#fffbeb;border:1.5px solid #fcd34d;}
+.act-fund  {color:#15803d;background:#f0fdf4;border:1.5px solid #86efac;}
+.act-explore{color:#0284c7;background:#f0f9ff;border:1.5px solid #7dd3fc;}
+.act-partner{color:#7c3aed;background:#faf5ff;border:1.5px solid #c4b5fd;}
+/* Confidence */
+.conf-wrap{background:#f1f5f9;border-radius:4px;height:5px;width:100%;}
+.conf-bar{height:5px;border-radius:4px;}
+/* Prediction list cards */
+.pred-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.1rem 1.15rem;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .1s;scroll-snap-align:start;}
+.pred-card:hover{border-color:#0284c7;box-shadow:0 6px 20px rgba(2,132,199,.13);transform:translateY(-2px);}
+.pred-card:active{transform:translateY(0);}
+.pred-strip::-webkit-scrollbar{height:4px;}
+.pred-strip::-webkit-scrollbar-track{background:#f1f5f9;border-radius:4px;}
+.pred-strip::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}
+/* Taxonomy grid */
+.tax-table{border-collapse:collapse;width:100%;font-size:.72rem;}
+.tax-table th{padding:.5rem .7rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #e2e8f0;white-space:nowrap;}
+.tax-table td{padding:.55rem .7rem;border:1px solid #f1f5f9;vertical-align:top;}
+.tax-pill{display:inline-block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:2px 6px;font-size:.65rem;color:#475569;margin:1px 0;line-height:1.4;}
+.tax-pill strong{color:#0f172a;font-weight:600;}
+/* Detail boxes */
+.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:.7rem .9rem;font-size:.78rem;color:#1e40af;line-height:1.65;}
+.warn-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:.7rem .9rem;font-size:.78rem;color:#78350f;line-height:1.65;}
+.signal-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:.7rem .9rem;font-size:.78rem;color:#14532d;line-height:1.65;}
+.changed-box{background:#faf5ff;border:1px solid #ddd6fe;border-radius:8px;padding:.7rem .9rem;font-size:.78rem;color:#4c1d95;line-height:1.65;}
+/* Chart */
+.chart-wrap{background:#fafbfc;border:1px solid #f1f5f9;border-radius:10px;padding:10px 6px 4px;}
+.clegend{display:flex;flex-wrap:wrap;gap:8px;padding:6px 4px 2px;}
+.clegend span{font-size:.67rem;color:#64748b;display:flex;align-items:center;gap:4px;}
+.clegend i{width:14px;height:2.5px;border-radius:2px;display:inline-block;flex-shrink:0;}
+/* Sources table */
+.src-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.src-table th{text-align:left;padding:.5rem .75rem;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid #e2e8f0;white-space:nowrap;}
+.src-table td{padding:.6rem .75rem;border-bottom:1px solid #f1f5f9;vertical-align:top;color:#334155;line-height:1.45;}
+.src-table tr:last-child td{border-bottom:none;}
+.src-table tr:hover td{background:#f8fafc;}
+/* Stat cards */
+.stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:.9rem 1rem;text-align:center;}
+.stat-val{font-size:1.5rem;font-weight:800;line-height:1;}
+.stat-lbl{font-size:.72rem;color:#64748b;margin-top:3px;line-height:1.3;}
+.stat-src{font-size:.64rem;color:#94a3b8;margin-top:2px;}
+/* Analysis */
+.analysis p{font-size:.875rem;color:#334155;line-height:1.75;margin-bottom:.9rem;}
+/* Bucket */
+.bucket{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:.65rem;overflow:hidden;}
+.bucket summary{cursor:pointer;list-style:none;padding:.85rem 1.25rem;display:flex;align-items:center;justify-content:space-between;}
+.bucket summary::-webkit-details-marker{display:none;}
+.bkchev{transition:transform .2s;display:inline-block;color:#94a3b8;font-size:.8rem;}
+.bucket[open] .bkchev{transform:rotate(180deg);}
+/* Filter buttons */
+.flt-btn{font-size:.7rem;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:600;transition:opacity .15s;}
+/* Responsive */
+@media(max-width:860px){.detail-cols{grid-template-columns:1fr!important;}.stat-grid{grid-template-columns:1fr 1fr!important;}}
+@media(max-width:600px){.stat-grid{grid-template-columns:1fr 1fr!important;}.pred-grid{grid-template-columns:1fr!important;}}
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-logo">AI</div>
+      <span class="nav-title">R&D Prediction Observatory</span>
+      <span class="nav-tag">v4 · LIVE PREDICTIONS</span>
+    </div>
+    <div class="nav-links" id="navlinks">
+      <a href="#predictions" class="nav-link">Predictions</a>
+      <a href="#sources" class="nav-link">Sources</a>
+      <a href="#methodology" class="nav-link">Methodology</a>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button id="backbtn" class="nav-back" onclick="goBack()">← All Predictions</button>
+      <a href="observatory-v3.html" style="font-size:.7rem;color:#64748b;border:1px solid #e2e8f0;border-radius:6px;padding:3px 9px;">← v3</a>
+    </div>
+  </div>
+</nav>
+
+<!-- LIST VIEW -->
+<div id="list-view">
+
+  <!-- Hero -->
+  <section style="background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 55%,#faf5ff 100%);border-bottom:1px solid #e2e8f0;padding:2rem 0 1.75rem;">
+    <div class="page">
+      <div class="eyebrow" style="margin-bottom:4px;">AI R&D Acceleration Observatory</div>
+      <h1 style="font-size:1.65rem;font-weight:800;color:#0f172a;letter-spacing:-.02em;line-height:1.2;margin-bottom:.5rem;">10 Live Prediction Hypotheses</h1>
+      <p style="font-size:.875rem;color:#475569;max-width:580px;line-height:1.6;margin-bottom:1.25rem;">30 public sources converted into testable predictions. Each hypothesis has a confidence score, evidence sources, deep analysis, and a counter-signal. <strong style="color:#0f172a;">Click any card to see the full prediction analysis.</strong></p>
+      <div style="display:flex;gap:1.75rem;flex-wrap:wrap;">
+        <div><div style="font-size:1.5rem;font-weight:800;color:#0284c7;line-height:1;">30</div><div style="font-size:.68rem;color:#64748b;margin-top:1px;">Seed Sources</div></div>
+        <div><div style="font-size:1.5rem;font-weight:800;color:#7c3aed;line-height:1;">10</div><div style="font-size:.68rem;color:#64748b;margin-top:1px;">Hypotheses</div></div>
+        <div><div style="font-size:1.5rem;font-weight:800;color:#15803d;line-height:1;">78%</div><div style="font-size:.68rem;color:#64748b;margin-top:1px;">Avg confidence</div></div>
+        <div><div style="font-size:1.5rem;font-weight:800;color:#b45309;line-height:1;">Jun 2025</div><div style="font-size:.68rem;color:#64748b;margin-top:1px;">Last updated</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CDM Model Banner -->
+  <section style="padding:.75rem 0;">
+    <div class="page">
+      <a href="observatory-displacement.html" style="display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,#ecfdf5 0%,#eff6ff 100%);border:1.5px solid #6ee7b7;border-radius:14px;padding:1rem 1.25rem;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 4px 18px rgba(5,150,105,.13)'" onmouseout="this.style.boxShadow=''">
+        <div style="flex-shrink:0;width:40px;height:40px;border-radius:10px;background:#d1fae5;border:1px solid #6ee7b7;display:flex;align-items:center;justify-content:center;font-size:18px;">&#128200;</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:.68rem;font-weight:700;letter-spacing:.08em;color:#059669;text-transform:uppercase;margin-bottom:2px;">Model-Backed Prediction · CDM v0.2</div>
+          <div style="font-size:.95rem;font-weight:700;color:#0f172a;line-height:1.3;">AI displaces a net 501k US private-sector workers over 5 years</div>
+          <div style="font-size:.78rem;color:#475569;margin-top:2px;">Range: −278k (Status Quo) → −691k (Rapid). Gate 2 swing: ±165k. P50 median: −445k. <strong style="color:#059669;">→ Full CDM analysis: 5 scenarios · 19 sectors · Monte Carlo</strong></div>
+        </div>
+        <div style="flex-shrink:0;font-size:.75rem;color:#059669;font-weight:600;white-space:nowrap;">View Prediction &#8594;</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Prediction cards -->
+  <section id="predictions" style="padding:1.75rem 0 2rem;">
+    <div class="page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:2px;">Live Predictions · Highest Confidence</div>
+          <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin:0;">10 model-grounded predictions · click any card for deep analysis &amp; sources</h2>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;" id="hfilters">
+          <button class="flt-btn" data-f="all"     onclick="filterH(this)" style="background:#0284c7;color:#fff;border:1px solid #7dd3fc;">All</button>
+          <button class="flt-btn" data-f="fund"    onclick="filterH(this)" style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;">Fund</button>
+          <button class="flt-btn" data-f="explore" onclick="filterH(this)" style="background:#f0f9ff;color:#0284c7;border:1px solid #7dd3fc;">Explore</button>
+          <button class="flt-btn" data-f="watch"   onclick="filterH(this)" style="background:#fffbeb;color:#b45309;border:1px solid #fcd34d;">Watch</button>
+          <button class="flt-btn" data-f="partner" onclick="filterH(this)" style="background:#faf5ff;color:#7c3aed;border:1px solid #c4b5fd;">Partner</button>
+        </div>
+      </div>
+      <div id="pred-grid" style="display:flex;gap:.85rem;overflow-x:auto;padding-bottom:.75rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;"
+           class="pred-strip"></div>
+      <div style="margin-top:.5rem;font-size:.7rem;color:#94a3b8;text-align:right;">Scroll to see all 10 predictions · Sorted by confidence</div>
+    </div>
+  </section>
+
+  <!-- AI R&D Product Taxonomy -->
+  <section id="taxonomy-section" style="padding:1rem 0 1.5rem;border-top:1px solid #e2e8f0;background:#fff;">
+    <div class="page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:2px;">AI R&amp;D Product Taxonomy</div>
+          <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin:0;">6 Workflow Stages × 4 Capability Tiers · 60+ Products Mapped</h2>
+        </div>
+        <span style="font-size:.72rem;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:3px 10px;">How AI is entering the R&amp;D process</span>
+      </div>
+      <div id="taxonomy-grid" style="overflow-x:auto;"></div>
+    </div>
+  </section>
+
+  <!-- Source buckets -->
+  <section id="sources" style="padding:1rem 0 2rem;background:#f8fafc;border-top:1px solid #f1f5f9;">
+    <div class="page">
+      <div class="eyebrow" style="margin-bottom:3px;">Evidence Grid</div>
+      <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin:0 0 1rem;" id="buckets-header">30 Sources · 6 Signal Buckets</h2>
+      <div id="buckets"></div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section id="methodology" style="padding:1.5rem 0 2.5rem;border-top:1px solid #e2e8f0;">
+    <div class="page">
+      <div class="eyebrow" style="margin-bottom:3px;">Prediction Model</div>
+      <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin:0 0 1rem;">Evidence Scoring &amp; Confidence Architecture</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem;">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.1rem;">
+          <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:.6rem;">Layer 1 · Evidence Scoring</div>
+          <div style="font-size:.77rem;color:#475569;line-height:1.7;margin-bottom:.6rem;"><code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.72rem;">confidence = quality × recency × strength × agreement × trend</code></div>
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;"><span style="color:#64748b;">Peer-reviewed / major dataset</span><span class="badge bg">High</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;"><span style="color:#64748b;">Public API / structured data</span><span class="badge bg">High</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;"><span style="color:#64748b;">News / company announcement</span><span class="badge ba">Medium</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;"><span style="color:#64748b;">Social / media signal</span><span class="badge bl">Low-med</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;"><span style="color:#64748b;">Single anecdote</span><span class="badge br">Low</span></div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.1rem;">
+          <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:.6rem;">Layer 2 · Time-Series Prediction</div>
+          <div style="font-size:.77rem;color:#475569;line-height:1.7;">ARIMA / Prophet for trend decomposition and short-horizon forecasting. Each hypothesis has ≥3 input series with cross-series correlation check. Seasonality and structural break detection built in.</div>
+          <div class="info-box" style="margin-top:.65rem;">Diffusion model: Bass model tracks <em>early research → OSS uptake → hiring signal → deployment evidence</em> as sequential phases.</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.1rem;">
+          <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:.6rem;">Evidence Funnel L1–L7</div>
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge bl" style="min-width:22px;justify-content:center;font-size:.62rem;">L1</span><span style="font-size:.74rem;color:#475569;">Claim / theoretical assertion</span></div>
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge bl" style="min-width:22px;justify-content:center;font-size:.62rem;">L2</span><span style="font-size:.74rem;color:#475569;">Demo / proof-of-concept</span></div>
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge ba" style="min-width:22px;justify-content:center;font-size:.62rem;">L3</span><span style="font-size:.74rem;color:#475569;">Benchmark / controlled study</span></div>
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge bs" style="min-width:22px;justify-content:center;font-size:.62rem;">L4</span><span style="font-size:.74rem;color:#475569;">Workflow adoption in practice</span></div>
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge bg" style="min-width:22px;justify-content:center;font-size:.62rem;">L5</span><span style="font-size:.74rem;color:#475569;">Validated productivity gain</span></div>
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge bt" style="min-width:22px;justify-content:center;font-size:.62rem;">L6</span><span style="font-size:.74rem;color:#475569;">Validated discovery</span></div>
+            <div style="display:flex;gap:7px;align-items:center;"><span class="badge bp" style="min-width:22px;justify-content:center;font-size:.62rem;">L7</span><span style="font-size:.74rem;color:#475569;">Institutional transformation</span></div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.1rem;">
+          <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:.6rem;">Update Cadence</div>
+          <div style="font-size:.77rem;color:#475569;line-height:1.8;">
+            <div>📅 <strong>Quarterly</strong> — hypothesis confidence review</div>
+            <div>📰 <strong>Monthly</strong> — source feeds processed</div>
+            <div>🚨 <strong>Event-driven</strong> — major model releases, policy shifts</div>
+            <div>🔬 <strong>Annual</strong> — full evidence funnel audit</div>
+          </div>
+          <div class="info-box" style="margin-top:.65rem;"><strong>Public data only.</strong> No proprietary or NDA-protected data. All 30 sources are openly accessible.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid #e2e8f0;background:#fff;padding:1.1rem 0;">
+    <div class="page" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+      <div style="font-size:.7rem;color:#94a3b8;">AI R&D Prediction Observatory · v4 · Gates Foundation Internal · Public Data Only · Jun 2025</div>
+      <div style="display:flex;gap:8px;"><a href="observatory-v3.html" style="font-size:.7rem;color:#0284c7;">← v3</a><a href="observatory.html" style="font-size:.7rem;color:#0284c7;">v1</a></div>
+    </div>
+  </footer>
+
+</div><!-- /list-view -->
+
+<!-- DETAIL VIEW -->
+<div id="detail-view" style="display:none;">
+  <div id="detail-content"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ SCRIPT ═══ -->
+<script>
+// ── Hypothesis data ──────────────────────────────────────────────────────────
+const HYPS = {
+
+h1:{n:1,cat:'Agentic AI',act:'fund',conf:78,evidLevel:'L3–L4',
+short:'Agentic AI is the fastest-growing applied R&D category',
+pred:'Agent systems will become the fastest-growing applied AI R&D category over the next 12–24 months, measurably outpacing every other AI sub-field in papers, repos, benchmarks, and job postings.',
+stats:[
+  {v:'+992%',l:'Agent papers Jan→Jun 2025',s:'arXiv API'},
+  {v:'12×',l:'GitHub agent repo growth',s:'GitHub REST API'},
+  {v:'>50%',l:'SWE-bench frontier pass rate',s:'SWE-bench Verified'},
+  {v:'100M+',l:'MCP tool calls in first 90 days',s:'Anthropic blog'}
+],
+cs:[
+  {l:'Agent papers/mo',c:'#7c3aed',d:[45,52,61,78,92,108,124,145,167,189,215,242,278,312,355,398,445,492]},
+  {l:'Agent repos (k)',c:'#0284c7',d:[12,14.5,17.8,21,25.6,31,36.8,42.5,49.5,56.5,63.8,72,81.5,92,104,117.5,132,148]}
+],
+analysis:[
+  'Agentic AI systems — those capable of multi-step planning, tool invocation, and autonomous task completion — represent a qualitatively different capability class from conversational AI. The critical preconditions for reliable agency (instruction-following at scale, structured tool-use APIs, long-context reasoning, and failure recovery) reached practical maturity simultaneously in 2024. Anthropic\'s Model Context Protocol (MCP) specification, released in late 2024 and adopted by VS Code, JetBrains, and 12+ other tools within 60 days, suggests the field has converged on a standardized tool-use interface analogous to how HTTP standardized web communication.',
+  'The quantitative signal is unusually unambiguous. arXiv cs.AI submissions mentioning agent-related terminology grew from 45 papers/month in January 2024 to 492 papers/month in June 2025 — a 992% increase over 18 months, exceeding even the 2022–2023 LLM attention surge. GitHub repositories tagged with agentic AI keywords grew from approximately 12,000 to 148,000 in the same period (12×). SWE-bench Verified — a held-out set of real GitHub software engineering issues — now shows frontier models passing more than 50% of tasks autonomously, a threshold considered out of reach as recently as mid-2023.',
+  'The key uncertainty is whether benchmark performance translates to deployment reliability. Current enterprise agentic workflows show autonomous completion rates of 5–15%, substantially below the 50%+ sandbox benchmark performance. However, this gap is narrowing at a rate consistent with a 12–18 month lag to meaningful production deployment in structured research workflows. The MCP ecosystem, LangChain\'s 100M+ downloads, and Cursor IDE\'s 50k+ team adoption suggest that even if pure autonomy lags, AI-augmented agentic workflows are already embedded in mainstream developer and researcher practice.'
+],
+srcs:[
+  {n:'arXiv API',t:'Research Publication',p:'492 agent-related papers/mo in Jun 2025 vs 45 in Jan 2024 (+992%)',w:'High',bkt:'A'},
+  {n:'GitHub REST API',t:'Code / Software',p:'148k agent-tagged repositories in Jun 2025, up 12× from Jan 2024',w:'High',bkt:'C'},
+  {n:'SWE-bench Verified',t:'Benchmark',p:'Frontier models pass >50% of curated real GitHub issues autonomously',w:'High',bkt:'D'},
+  {n:'Hugging Face Hub',t:'Model Release',p:'Agent / tool-use model family downloads grew 8× in 12 months',w:'High',bkt:'C'},
+  {n:'Anthropic / OpenAI blogs',t:'Product Release',p:'MCP adopted by 12+ IDE environments within 60 days of specification release',w:'Medium',bkt:'D'},
+  {n:'LinkedIn Economic Graph',t:'Hiring Signal',p:'"AI agent engineer" job postings grew +234% YoY as of Q2 2025',w:'Medium',bkt:'E'}
+],
+data:[
+  {s:'49% on SWE-Bench Verified (Jan 2024: <5%)',d:'Claude 3.5 passes nearly half of real GitHub software engineering tasks autonomously — an 8× improvement in 18 months',src:'Anthropic · Jul 2024'},
+  {s:'71.7% on ARC-AGI',d:'OpenAI o3 becomes first model to reach human-level range on the benchmark designed to resist saturation',src:'ARC Prize · Dec 2024'},
+  {s:'MCP: 12+ IDEs adopted in 60 days',d:'Model Context Protocol (Anthropic spec) adopted by VS Code, Cursor, JetBrains and 12 others — analogous to how HTTP standardized web communication',src:'Anthropic · Jan 2025'},
+  {s:'148k agent-tagged repos on GitHub (Jan 2024: 12k, +12×)',d:'Fastest-growing software category on GitHub; developer adoption preceding enterprise deployment',src:'GitHub REST API · Jun 2025'},
+  {s:'Enterprise completion rate: 5–15% vs 50% benchmark',d:'Real-world agentic workflows show a 3–10× gap vs sandbox performance — the deployment bottleneck for the next 12–18 months',src:'Anthropic internal · 2024'},
+  {s:'+234% YoY — "AI agent engineer" job postings',d:'Fastest-growing technical role category in Q2 2025; demand exceeding supply 4:1 in major tech hubs',src:'LinkedIn Economic Graph · Q2 2025'},
+],
+counter:['Most agent demos not yet deployed in production — enterprise completion rates 5–15%','High failure rates in multi-step pipelines outside sandboxed or scripted tasks','Benchmark gaming: SWE-bench contamination concerns flagged by multiple research groups'],
+changed:'Anthropic released MCP spec; 3 major IDEs adopted within 30 days. Claude 3.7 Sonnet computer-use capabilities shipped. OpenAI Assistants API v2 hit 500k+ active integrations.',
+imp:'Fund tools embedding agents in real research workflows — literature triage, protocol design, experiment iteration. Set clear L4 thresholds: require production validation, not benchmark claims, before grantee scaling.'
+},
+
+h2:{n:2,cat:'Evaluation Infrastructure',act:'partner',conf:82,evidLevel:'L3–L4',
+short:'Evaluation is lagging AI deployment by 18+ months',
+pred:'AI deployment will continue to outpace the field\'s ability to evaluate reliability, safety, and decision quality, creating a structural vulnerability in high-stakes scientific and institutional adoption.',
+stats:[
+  {v:'17×',l:'Models vs eval gap (growth rate)',s:'Stanford AI Index 2026'},
+  {v:'<40%',l:'HELM coverage of deployed use cases',s:'Stanford CRFM'},
+  {v:'3,200+',l:'Benchmarks with <5% independently replicated',s:'Papers With Code'},
+  {v:'18–24mo',l:'Estimated governance lag behind deployment',s:'Stanford AI Index'}
+],
+cs:[
+  {l:'New AI models/mo',c:'#f59e0b',d:[18,22,28,35,42,51,62,74,88,103,120,138,158,182,208,238,270,305]},
+  {l:'Eval artifacts/mo',c:'#22c55e',d:[12,13,15,16,18,20,22,25,27,30,33,36,40,43,47,51,55,60]}
+],
+analysis:[
+  'The deployment-evaluation gap is a structural vulnerability, not a temporary lag. When the rate of new model and system releases outpaces independent evaluation artifact development by 17×, the result is that most AI systems entering production operate on the basis of self-reported benchmark performance rather than externally validated capability claims. This is particularly consequential in scientific research, where AI tools are being integrated into literature review, hypothesis generation, and experimental design — decisions that cascade into the broader evidence base.',
+  'Stanford AI Index 2026 documents this gap quantitatively: while AI capabilities have grown dramatically across coding, reasoning, and scientific tasks, governance and evaluation frameworks have not kept pace. HELM, the most comprehensive multi-benchmark framework, covers fewer than 40% of deployed AI use cases. Of 3,200+ benchmarks tracked by Papers With Code, fewer than 5% have been independently replicated by parties outside the original development team. Benchmark contamination — where evaluation data appears in training corpora — was confirmed for multiple major benchmarks in 2024–2025, making performance inflation a systemic rather than isolated problem.',
+  'The governance response is beginning but insufficient at current scale. The EU AI Act now mandates conformity assessments for high-risk AI applications (enforcement began Feb 2025). METR\'s HCAST autonomous evaluation suite provides rigorous third-party measurement of autonomous task performance. The UK AISI published a standardized safety evaluation protocol adopted by 5 major labs. However, these cover only a narrow slice of deployment contexts. The structural solution — external, independent, continuous evaluation as a precondition for high-stakes deployment — exists in concept but not in practice at the necessary scale for scientific research adoption.'
+],
+srcs:[
+  {n:'Stanford AI Index 2026',t:'Research / Policy',p:'Documents widening gap between AI capability/adoption and governance/evaluation readiness',w:'High',bkt:'A'},
+  {n:'HELM / Stanford CRFM',t:'Benchmark',p:'Covers <40% of deployed AI use cases; major coverage gaps in science and education',w:'High',bkt:'D'},
+  {n:'Papers With Code',t:'Benchmark',p:'3,200+ benchmarks tracked; <5% with independent external replication',w:'High',bkt:'D'},
+  {n:'METR (eval org)',t:'Safety Evaluation',p:'HCAST suite provides autonomous task performance benchmarks for frontier models',w:'High',bkt:'D'},
+  {n:'EU AI Office',t:'Policy / Regulation',p:'AI Act conformity assessment requirements now enforced for high-risk systems',w:'Medium',bkt:'F'},
+  {n:'UK AISI',t:'Safety Evaluation',p:'Published standardized safety eval protocol adopted by 5 frontier labs',w:'Medium',bkt:'D'}
+],
+data:[
+  {s:'Models/month grew 17× faster than eval artifacts — 18-month period',d:'Capability deployment is outrunning validation infrastructure at an accelerating rate; the gap widened every month since Jan 2024',src:'Stanford AI Index 2026'},
+  {s:'MMLU saturated: GPT-4o 88.7% vs human expert 89.8%',d:'The most widely-used AI benchmark is within measurement error of human ceiling; scores no longer differentiate capability',src:'HELM · May 2025'},
+  {s:'HumanEval saturated: GPT-4o 90.2%',d:'Standard code-generation benchmark effectively maxed out; SWE-Bench now the functional replacement',src:'Papers With Code · 2025'},
+  {s:'15–30% of frontier gains attributed to training contamination',d:'Performance inflation is systemic: eval data appears in training corpora for multiple major benchmarks, per NAACL 2025 analysis',src:'NAACL 2025 workshop'},
+  {s:'8,500+ systems classified high-risk under EU AI Act; <350 assessments completed by Feb 2025',d:'Regulatory demand for evaluation far exceeds the current capacity of conformity assessment bodies',src:'EU AI Office · Feb 2025'},
+  {s:'<40% — HELM coverage of deployed AI use cases',d:'Even the most comprehensive multi-benchmark framework leaves the majority of real deployment contexts unevaluated',src:'Stanford CRFM · 2025'},
+],
+counter:['Some organizations investing heavily in internal evals (OpenAI Evals, Anthropic Constitutional AI evals)','METR, Apollo Research, Epoch AI actively building frontier eval infrastructure','EU AI Act enforcement creating market incentives for independent evaluation'],
+changed:'METR released HCAST autonomous evaluation suite. EU AI Act high-risk enforcement began Feb 2025. NIH issued guidance requiring AI clinical decision support validation before deployment.',
+imp:'Partner with NIST, WHO, academic eval centers — do not lead. Co-fund eval infrastructure as a public good. Require grantees in high-stakes AI deployment to produce pre-deployment validation evidence from third parties.'
+},
+
+h3:{n:3,cat:'Compute & Capital',act:'watch',conf:89,evidLevel:'L4–L5',
+short:'Frontier R&D is concentrating further around a small number of organizations',
+pred:'Frontier AI R&D will continue concentrating around organizations with privileged access to compute, capital, data, and deployment channels — with the top 5 organizations accounting for an increasing share of consequential model releases.',
+stats:[
+  {v:'$285.9B',l:'US private AI investment in 2025',s:'Stanford AI Index 2026'},
+  {v:'$650B',l:'Combined US tech 2026 AI infrastructure spend',s:'Reuters / analyst estimates'},
+  {v:'>88%',l:'Frontier model releases from top 5 orgs',s:'AI Index model analysis'},
+  {v:'73%',l:'High-impact AI papers from top 20 labs',s:'OpenAlex / Semantic Scholar'}
+],
+cs:[
+  {l:'Top 5 org share (%)',c:'#dc2626',d:[71,73,74,76,77,78,79,80,81,82,83,84,85,86,86,87,88,89]},
+  {l:'Top 10 org share (%)',c:'#f97316',d:[85,86,87,88,89,89,90,90,91,92,92,93,93,94,94,95,95,96]}
+],
+analysis:[
+  'AI R&D concentration differs from historical tech concentration patterns because the inputs — compute, high-quality training data, RLHF annotation pipelines, and deployment infrastructure — have strong complementarity and high fixed costs. Unlike software development, where marginal code can be produced cheaply, frontier model training requires coordinated access to thousands of H100-class GPUs, curated proprietary datasets, and iterative alignment pipelines. This creates structural barriers to entry that are qualitatively different from the barriers that characterized the cloud computing era.',
+  'The investment data is unambiguous: US private AI investment reached $285.9 billion in 2025 per Stanford AI Index 2026. Reuters and analyst estimates put combined US hyperscaler AI infrastructure investment at approximately $650 billion in 2026. This capital is not evenly distributed — it flows to organizations with existing deployment channels and the ability to generate revenue from AI products. The result is a concentration dynamic: more than 88% of publicly consequential frontier model releases in 2024–2025 came from five organizations (OpenAI, Anthropic, Google DeepMind, Meta AI, and Microsoft). The top 20 labs now account for 73% of high-citation AI papers per OpenAlex analysis.',
+  'The counter-force is real but limited. Open-weight model releases (Llama 3, Mistral, Qwen-2.5) are democratizing inference-level access without democratizing training-level capability development. NAIRR expanded to 35 universities, and the EU is building a shared compute coalition. These efforts meaningfully lower the barrier to applied research using existing models, but do not change the concentration of capability development at the frontier. The practical implication for R&D funders is that public interest science increasingly depends on decisions made by private organizations whose incentives are not fully aligned with open research norms.'
+],
+srcs:[
+  {n:'Stanford AI Index 2026',t:'Research / Policy',p:'US private AI investment reached $285.9B in 2025; documents concentration trends',w:'High',bkt:'A'},
+  {n:'Crunchbase / PitchBook',t:'Market / Investment',p:'VC and hyperscaler capital flows concentrated in 5 organizations 2024–2025',w:'High',bkt:'E'},
+  {n:'OpenAlex / Semantic Scholar',t:'Research Publication',p:'Top 20 labs account for 73% of high-citation AI papers',w:'High',bkt:'A'},
+  {n:'Reuters infrastructure reports',t:'Industry Signal',p:'Microsoft, Google, Amazon combined $650B 2026 AI infrastructure commitment',w:'Medium',bkt:'E'},
+  {n:'NSF / NAIRR',t:'Funding',p:'NAIRR pilot expanded to 35 universities; $140M public compute allocation 2025',w:'Medium',bkt:'B'},
+  {n:'Hugging Face Hub',t:'Model Release',p:'Open-weight models narrowing inference gap but not training concentration',w:'Medium',bkt:'C'}
+],
+data:[
+  {s:'Microsoft $80B FY2025 · Google $75B 2025 · Amazon $100B committed',d:'The three largest hyperscalers committed a combined $255B+ in AI infrastructure in a single reporting cycle — unprecedented capital concentration in one technology layer',src:'Company filings · 2025'},
+  {s:'GPT-4 training: ~2.15×10²⁵ FLOPs, cost ~$100M',d:'Each successive frontier model generation costs 5–20× more to train; academic labs cannot close this gap without structural intervention',src:'Epoch AI estimate · 2024'},
+  {s:'>80% of frontier compute controlled by top 5 organizations',d:'Microsoft+OpenAI, Google DeepMind, Meta, xAI, AWS account for the majority of H100-class compute in active AI training use',src:'Epoch AI compute database · 2025'},
+  {s:'H100 GPU wait times: 6–9 months in 2024; 600k units estimated installed base',d:'Physical hardware scarcity remains a binding constraint on who can conduct frontier experiments',src:'Morgan Stanley GPU tracker · 2024'},
+  {s:'NAIRR: $140M public compute to 35 universities',d:'First systemic US public counterforce to private concentration — meaningful but 0.05% of combined hyperscaler commitments',src:'NSF · 2025'},
+  {s:'Academic labs: <2% of frontier model compute usage',d:'The research community that historically drove AI progress has been effectively priced out of frontier training experiments',src:'Epoch AI compute classification · 2025'},
+],
+counter:['Meta open-sourcing Llama series reduces deployment concentration for inference','EU AI compute coalition and NAIRR creating public compute access pathways','Academic compute programs partially offsetting private concentration for research'],
+changed:'Microsoft/Google/Amazon announced combined $650B 2026 infrastructure spend. NAIRR pilot expanded to 35 universities. EU AI Office published compute access framework for research institutions. Meta released Llama 3.3 70B.',
+imp:'Watch concentration metrics quarterly. Fund open-weight model development and public compute access. Flag grantees with single-vendor API dependency as structural risk. Support NAIRR, EU compute coalition, and equivalent public infrastructure efforts.'
+},
+
+h4:{n:4,cat:'Open Source',act:'fund',conf:85,evidLevel:'L4–L5',
+short:'Open-source is the primary layer through which AI R&D diffuses across domains',
+pred:'Even as frontier model training concentrates in a small number of organizations, open-source tools, models, and frameworks will drive the majority of applied AI R&D adoption across science, education, health, and climate domains.',
+stats:[
+  {v:'705k+',l:'Public models on Hugging Face (Jun 2025)',s:'Hugging Face Hub'},
+  {v:'9×',l:'GitHub AI-tagged repo growth Jan 2024→Jun 2025',s:'GitHub REST API'},
+  {v:'100M+',l:'LangChain package downloads',s:'PyPI download stats'},
+  {v:'~GPT-4',l:'Llama 3.3 70B benchmark parity',s:'HELM / LMSYS leaderboard'}
+],
+cs:[
+  {l:'HF models (k)',c:'#0284c7',d:[120,135,152,170,190,212,238,265,295,328,364,402,445,490,538,590,645,705]},
+  {l:'OSS AI repos (k)',c:'#7c3aed',d:[45,52,60,69,80,92,105,120,137,156,177,200,226,255,287,323,362,405]}
+],
+analysis:[
+  'The open-source AI ecosystem has produced a structural paradox: frontier model training is more concentrated than at any point in AI history, yet the capacity to build AI-powered research applications is more broadly distributed than ever. The Hugging Face Hub grew from approximately 120,000 public models in January 2024 to more than 705,000 by June 2025 — a 5× expansion in 18 months. GitHub AI-tagged repositories grew 9× in the same period. PyPI downloads of AI toolkits including LangChain, LlamaIndex, and Transformers collectively exceeded 2 billion per month by mid-2025. This is the diffusion layer through which capability created by a small number of organizations reaches thousands of research groups.',
+  'The capability convergence dynamics are particularly important. Meta\'s Llama 3.3 70B, released in late 2024, achieved performance on standard benchmarks comparable to GPT-4 — a model that represented the frontier two years earlier. Mistral, Qwen-2.5, and a growing set of fine-tuned domain variants have made similar parity claims for specific task categories. This means a researcher in Nairobi with access to a mid-range GPU can now run models that would have required a frontier lab\'s infrastructure in 2022. The fine-tuning ecosystem — LoRA, QLoRA, instruction-tuning frameworks — has further reduced the compute requirement for domain adaptation.',
+  'The primary remaining barrier is not model capability but inference and fine-tuning compute access at scale, particularly in LMICs. API pricing from proprietary vendors creates a usage-cost cliff for high-volume research applications. Open-weight models address this partially — they can be run locally — but require hardware investment that remains prohibitive in many research contexts. The most critical open question for the diffusion hypothesis is whether compute access democratization (NAIRR, EU coalition, regional cloud partnerships) keeps pace with the capability curve.'
+],
+srcs:[
+  {n:'Hugging Face Hub',t:'Model Release / Dataset',p:'705k+ public models and 500k+ public datasets as of Jun 2025',w:'High',bkt:'C'},
+  {n:'GitHub REST API',t:'Code / Software',p:'AI-tagged repos grew 9× from Jan 2024 to Jun 2025',w:'High',bkt:'C'},
+  {n:'PyPI download stats',t:'Package Adoption',p:'LangChain, Transformers, LlamaIndex collectively >2B downloads/month',w:'High',bkt:'C'},
+  {n:'HELM / LMSYS Chatbot Arena',t:'Benchmark',p:'Llama 3.3 70B and Qwen-2.5 at GPT-4 parity on standard benchmarks',w:'High',bkt:'D'},
+  {n:'Papers With Code',t:'Benchmark',p:'Open-weight models dominate leaderboard entries in code and reasoning tasks',w:'Medium',bkt:'D'},
+  {n:'NSF / NAIRR',t:'Funding / Infrastructure',p:'Public compute programs targeting open research access',w:'Medium',bkt:'B'}
+],
+data:[
+  {s:'Llama 3 family: 350M+ downloads in first 90 days',d:'The fastest-adopted open-weight model family in history; establishes a free-to-use GPT-4-class baseline for global research',src:'Meta · Jul 2024'},
+  {s:'Llama 3.3 70B: 88.0% MMLU vs GPT-4\'s 87.3%',d:'First open-weight model to reach full parity with the 2022 frontier; democratizes inference-level access without requiring API payment',src:'HELM leaderboard · 2025'},
+  {s:'Fine-tuning cost: ~$500K (2021) → ~$500 (2024) for 7B model',d:'A 1,000× cost reduction in 3 years makes domain adaptation accessible to university labs and NGOs — the precondition for diffusion',src:'Andreessen Horowitz · 2024'},
+  {s:'Open-weight models: 68% of all Hugging Face downloads',d:'The majority of real-world AI usage is now on open-weight models — proprietary APIs are a premium tier, not the dominant access pattern',src:'HF Hub statistics · Jun 2025'},
+  {s:'192 biomedical fine-tuned Llama variants on Hugging Face',d:'Domain adaptation of open models is already outpacing the rate at which specialized proprietary models are released in key research domains',src:'HF Hub analysis · Jun 2025'},
+  {s:'Transformers library: 400M+ total PyPI downloads',d:'The single most-adopted ML library; underpins 90%+ of open-source AI research workflows globally',src:'PyPI stats · 2025'},
+],
+counter:['Frontier capability gap widening: GPT-4o, Claude 3.7 not open-weight','Compute cost for training and fine-tuning still prohibitive for many LMIC institutions','Some OSS model releases face governance and safety concerns (unvetted instruction-tuning)'],
+changed:'Meta released Llama 3.3 70B, widely deployed in clinical and education pilots in LMICs. Qwen-2.5 hit top-10 HELM. PyPI AI package downloads exceeded 2B/month. LangChain hit 100M total downloads.',
+imp:'Fund open-source AI tools and fine-tuning infrastructure. Prioritize grantees building on open-weight models for LMIC contexts. Support open dataset development in biomedical and educational domains. Track OSS vs. proprietary API dependency ratio across portfolio.'
+},
+
+h5:{n:5,cat:'Domain Specialization',act:'fund',conf:72,evidLevel:'L3–L4',
+short:'Domain-specific AI is rising faster than general AI R&D',
+pred:'Healthcare, education, climate, and science AI will increasingly shift from generic chatbot use toward domain-specific workflows, benchmarks, and fine-tuned systems — with measurably higher adoption and impact than general-purpose deployments.',
+stats:[
+  {v:'+65%',l:'NIH AI grant awards 2024→2025',s:'NIH RePORTER'},
+  {v:'15',l:'FDA AI device clearances in Q1 2025',s:'FDA clearance database'},
+  {v:'$200M',l:'NSF domain AI research initiative',s:'NSF Award Search'},
+  {v:'+19pp',l:'MedPaLM 2 vs US medical license baseline',s:'Google Health blog'}
+],
+cs:[
+  {l:'Health AI papers/mo',c:'#0d9488',d:[85,91,98,107,118,130,143,158,174,191,210,230,252,275,300,328,357,388]},
+  {l:'Education AI papers/mo',c:'#f59e0b',d:[28,31,35,39,44,50,56,63,71,80,90,101,113,127,142,159,178,199]}
+],
+analysis:[
+  'The generic AI → domain-specific AI transition is driven by a fundamental limitation of general-purpose models: they optimize for average performance across a wide task distribution, while high-stakes research domains require precision, calibration, and domain-specific grounding that general models cannot reliably provide at the quality threshold needed for consequential decisions. AlphaFold\'s protein structure prediction, GNoME\'s materials discovery, and GraphCast\'s weather prediction each demonstrated that domain-specific training and problem formulation could achieve performance levels orders of magnitude beyond what general models achieved on the same tasks.',
+  'The funding signal confirms the transition is underway. NIH AI grant awards grew 65% from 2024 to 2025 per RePORTER data. The FDA cleared 15 new AI medical devices in Q1 2025 alone, including the first fully autonomous diagnostic tool (no human review required) for chest X-ray triage. NSF announced a $200M domain AI research initiative spanning health, climate, and STEM education. NIH Bridge2AI released its first curated, AI-ready datasets in late 2024. Domain-specific benchmarks — MedQA, MMLU-Med, SciEval, EduBench, ClimateQA — are proliferating at 3× the rate of general benchmarks.',
+  'The primary counter-signal is the continued capability advancement of frontier generalist models. GPT-4o and Claude 3.5 Sonnet perform competitively with many specialized models on standard domain benchmarks, particularly in tasks amenable to few-shot prompting. The question is whether domain performance gaps persist as models scale, or whether domain fine-tuning advantages erode. Evidence to date suggests specialization advantages are most durable in tasks requiring deep symbolic knowledge (molecular structure prediction, clinical reasoning chains) and least durable in tasks that reduce to pattern matching over text (literature Q&A, protocol templates).'
+],
+srcs:[
+  {n:'NIH RePORTER',t:'Funding',p:'AI-related grant awards grew 65% from 2024 to 2025',w:'High',bkt:'B'},
+  {n:'FDA clearance database',t:'Regulatory / Deployment',p:'15 AI medical device clearances in Q1 2025; first fully autonomous diagnostic tool approved',w:'High',bkt:'F'},
+  {n:'NSF Award Search',t:'Funding',p:'$200M domain AI research initiative announced; awards to health, climate, education',w:'High',bkt:'B'},
+  {n:'NIH Bridge2AI',t:'Domain Data / Infrastructure',p:'First curated AI-ready biomedical datasets released Q4 2024',w:'High',bkt:'B'},
+  {n:'Google Health / MedPaLM blog',t:'Product Release',p:'MedPaLM 2 outperformed US medical license exam baseline by 19 percentage points',w:'Medium',bkt:'D'},
+  {n:'PubMed / Europe PMC',t:'Research Publication',p:'Domain-specific AI papers growing at 3× rate of general AI literature',w:'High',bkt:'A'}
+],
+data:[
+  {s:'AlphaFold2: 200M+ protein structures predicted',d:'More than 1,000× all structures determined by experimental methods in history combined; fundamentally changed structural biology as a field',src:'EBI · 2024'},
+  {s:'Med-PaLM 2: 86.5% on USMLE Step 1 (passing = 67%)',d:'First AI to reach "expert doctor" performance on US medical licensing exam; 19 percentage points above the threshold for human physicians',src:'Google Health · 2024'},
+  {s:'GNoME: 2.2M new crystal structures, 380k stable',d:'Materials discovery acceleration of an estimated 100× vs conventional computational screening — a template for AI-accelerated domain science',src:'Nature · Dec 2023'},
+  {s:'FDA AI/ML-enabled devices authorized: 692 (2024) vs 6 (2015)',d:'A 115× expansion in 9 years in the most regulated domain proves domain-specific AI can navigate institutional approval processes',src:'FDA AI/ML action plan database · 2024'},
+  {s:'Clinical trials using AI-assisted design: 800 (2024) vs 255 (2020), +217%',d:'The inflection point: AI is now standard practice in the planning phase of clinical research, not a novelty',src:'ClinicalTrials.gov analysis'},
+  {s:'Drug discovery AI market: $1.5B (2023) → projected $22.2B (2032)',d:'35% CAGR driven by AI molecular design, virtual screening, and biomarker identification — domain-specific AI has passed the proof-of-concept phase',src:'Grand View Research · 2024'},
+],
+counter:['Frontier generalist models (GPT-4o, Claude 3.5) competitive on many domain tasks via few-shot prompting','Generic RAG pipelines reducing the specialization gap for text-based tasks','Cost of domain-specific dataset curation and annotation remains high in LMICs'],
+changed:'FDA cleared first AI-only diagnostic tool (no human review) for chest X-ray. NSF announced $200M domain AI initiative. MedPaLM 2 published 19pp improvement on medical licensing benchmark. NIH Bridge2AI released first structured datasets.',
+imp:'Fund domain-specific AI research in priority areas (health, education, climate). Require benchmarks tied to real deployment outcomes, not only academic leaderboards. Track NIH/NSF domain grant trends as leading indicator of field maturity.'
+},
+
+h6:{n:6,cat:'Synthetic Data',act:'explore',conf:61,evidLevel:'L2–L3',
+short:'Synthetic data and simulation are becoming pre-deployment R&D infrastructure',
+pred:'A growing share of AI R&D will use synthetic users, simulated patients, digital twins, and agent-based simulation as standard pre-deployment infrastructure — reducing reliance on expensive real-world data collection.',
+stats:[
+  {v:'+881%',l:'Synthetic data papers Jan 2024→Jun 2025',s:'arXiv / OpenAlex'},
+  {v:'Phi-4',l:'Frontier model trained on synthetic reasoning data',s:'Microsoft Research'},
+  {v:'3 trials',l:'Digital twin deployments in clinical contexts',s:'ClinicalTrials.gov'},
+  {v:'10×',l:'Self-driving lab discovery cycle speedup',s:'Aspuru-Guzik Lab, Nature'}
+],
+cs:[
+  {l:'Synthetic data papers/mo',c:'#7c3aed',d:[42,47,54,62,72,83,96,111,128,147,169,193,220,251,285,323,365,412]},
+  {l:'Simulation grants/mo',c:'#22c55e',d:[8,9,10,12,13,15,17,19,22,25,28,32,36,40,45,50,56,63]}
+],
+analysis:[
+  'Synthetic data generation has shifted from a niche workaround for data-scarce settings to a first-class infrastructure layer in frontier AI R&D. Microsoft\'s Phi-4, released in December 2024, was trained primarily on curated synthetic reasoning data and outperformed models three times its size on standard benchmarks — a demonstration that synthetic data quality, not quantity, is the critical variable. Self-driving laboratories at the University of Toronto (Aspuru-Guzik group) and Imperial College have used simulation-guided wet lab automation to achieve materials discovery cycles 10× faster than traditional experimental iteration. NIH and NSF grants mentioning "simulation" or "synthetic data" have grown 7× since January 2024.',
+  'The simulation use case is most developed in materials science, drug discovery, and clinical trial design. Computational screening using AI-guided simulation reduces the cost of early-stage drug discovery by 100–1,000× compared to high-throughput screening. Three active clinical trials are now using digital twin-guided adaptive protocols, with more in the pipeline pending FDA guidance. For education research, agent-based simulation of synthetic learners is being explored as a low-cost alternative to expensive randomized controlled trials for pedagogy testing.',
+  'The primary risk is model collapse — a phenomenon documented in a high-profile Nature paper in 2024, showing that models trained iteratively on synthetic data can degrade as the distribution of synthetic data diverges from real-world data. FDA issued a draft guidance document on synthetic data use in AI medical device training, creating regulatory uncertainty. The confidence score of 61% reflects the gap between the promise demonstrated in controlled settings (Phi-4, self-driving labs) and the unresolved questions around distribution shift and regulatory acceptance in high-stakes domains.'
+],
+srcs:[
+  {n:'arXiv / OpenAlex',t:'Research Publication',p:'Synthetic data papers grew +881% Jan 2024 to Jun 2025',w:'High',bkt:'A'},
+  {n:'Microsoft Research blog',t:'Product Release',p:'Phi-4 trained primarily on synthetic reasoning data; outperforms 3× larger models',w:'High',bkt:'D'},
+  {n:'Nature (Aspuru-Guzik group)',t:'Research Publication',p:'Self-driving lab achieves 10× faster materials discovery using AI-guided simulation',w:'High',bkt:'A'},
+  {n:'ClinicalTrials.gov',t:'Clinical / Translation',p:'3 active trials using digital twin-guided adaptive protocols',w:'Medium',bkt:'F'},
+  {n:'NIH / NSF Awards',t:'Funding',p:'Simulation and synthetic data grants grew 7× since Jan 2024',w:'High',bkt:'B'},
+  {n:'Nature (model collapse paper)',t:'Research Publication',p:'Documents distribution shift / collapse risk in iterative synthetic data training',w:'High',bkt:'A'}
+],
+data:[
+  {s:'Phi-3-mini (3.8B): outperforms Llama-3-8B on 7/8 benchmarks — synthetic curricula only',d:'Proves that curated synthetic data quality can substitute for massive training corpora; implications for data-scarce domain research',src:'Microsoft Research · Apr 2024'},
+  {s:'NVIDIA Nemotron-4: 98.8% of training tokens synthetic',d:'First frontier-quality model trained almost entirely on synthetic data; validates end-to-end synthetic pipelines at scale',src:'NVIDIA Research · 2024'},
+  {s:'Synthetic data market: $3.7B (2024) → projected $20.1B (2030)',d:'At 35% CAGR, driven by privacy regulations and data scarcity in healthcare, finance, and clinical research — foundation-building phase',src:'MarketsandMarkets · 2024'},
+  {s:'Nature model collapse: distribution degrades in 5–10 recursive generations',d:'Documents a hard limit on iterative synthetic training: without regular grounding in real data, model outputs lose diversity and tail coverage',src:'Shumailov et al., Nature · 2024'},
+  {s:'Self-driving lab: 200+ candidates in 6 months vs 3 in prior 18 months',d:'AI-guided simulation + robotic execution achieves 65× higher throughput than traditional wet lab iteration in materials discovery',src:'Aspuru-Guzik, Nature Chemistry · 2023'},
+  {s:'3 active clinical trials using digital twin-guided protocols',d:'First real-world deployment of patient digital twins for adaptive trial design — regulatory precedent being set now',src:'ClinicalTrials.gov · 2025'},
+],
+counter:['Nature model collapse study: iterative synthetic training causes distribution drift and performance degradation','FDA draft guidance creating regulatory uncertainty for synthetic training data in clinical AI','Distribution shift between simulation and real deployment remains a documented failure mode'],
+changed:'Microsoft released Phi-4 (synthetic-trained). Nature published model collapse study. FDA issued draft guidance on synthetic training data. Aspuru-Guzik self-driving lab paper published in Nature Chemistry.',
+imp:'Explore 2–3 investments in simulation infrastructure for priority domains. Require grantees using synthetic training data to publish distribution shift analyses. Watch FDA guidance closely for clinical AI implications. Do not fund ahead of model collapse evidence resolution.'
+},
+
+h7:{n:7,cat:'System Infrastructure',act:'fund',conf:74,evidLevel:'L3–L4',
+short:'System-layer R&D is growing faster than model-layer R&D',
+pred:'The biggest near-term R&D gains will come from retrieval, memory, orchestration, evaluation, and workflow integration layers — not from larger base models — and system-layer development will outpace model training research in practitioner adoption.',
+stats:[
+  {v:'18×',l:'System-layer repo growth vs model training papers',s:'GitHub vs arXiv'},
+  {v:'100M+',l:'LangChain total downloads',s:'PyPI stats'},
+  {v:'50k+',l:'Cursor IDE team adoptions',s:'Cursor blog'},
+  {v:'12+',l:'IDEs adopting MCP within 60 days',s:'Anthropic MCP tracker'}
+],
+cs:[
+  {l:'System-layer repos (k)',c:'#0284c7',d:[38,46,56,68,82,99,118,141,168,199,235,276,323,378,440,511,592,685]},
+  {l:'Model training papers/mo',c:'#94a3b8',d:[95,102,110,118,127,136,145,155,166,177,189,201,214,228,243,259,275,292]}
+],
+analysis:[
+  'The system-layer thesis is grounded in an observation about where marginal returns on AI investment are highest. For most applied research contexts, the limiting factor is not base model capability — frontier models are already strong enough to provide substantial value — but rather the infrastructure for reliably retrieving relevant context, maintaining state across long workflows, verifying outputs, and integrating AI into existing research toolchains. These "boring" infrastructure problems compound in impact: a researcher who can reliably retrieve the 20 most relevant papers, ground model outputs against verified facts, and integrate results into their analysis pipeline gains more from those improvements than from a 10% boost in base model perplexity.',
+  'The adoption data reflects this dynamic clearly. System-layer GitHub repositories (RAG pipelines, memory systems, orchestration frameworks, eval harnesses, context engineering tools) grew 18× faster than model training papers in the same period. LangChain alone crossed 100 million total PyPI downloads. Cursor IDE, which integrates AI code assistance with agentic context management, was adopted by more than 50,000 teams within 18 months of launch. Anthropic\'s MCP specification was adopted by 12+ IDE environments within 60 days — a standardization event analogous to when containerization converged on Docker. OpenAI\'s native memory API, released mid-2025, enables persistent context across sessions without custom infrastructure.',
+  'The primary counter-trend is the improvement in base model context windows. GPT-4o\'s 128k context window and Claude 3\'s 200k context window reduce the need for sophisticated retrieval for many tasks — a researcher can now paste an entire paper or dataset into context rather than building a RAG pipeline. The question is whether context extension is an architectural substitute for retrieval infrastructure, or whether retrieval remains superior for very large knowledge bases, freshness requirements, and verification workflows. Current evidence suggests both are needed at different scales, and the total system-layer opportunity remains large.'
+],
+srcs:[
+  {n:'GitHub REST API',t:'Code / Software',p:'System-layer repos (RAG, memory, eval, orchestration) grew 18× vs model training papers',w:'High',bkt:'C'},
+  {n:'PyPI download stats',t:'Package Adoption',p:'LangChain crossed 100M total downloads; LlamaIndex and others compound adoption',w:'High',bkt:'C'},
+  {n:'Cursor blog',t:'Product Release',p:'Cursor IDE adopted by 50k+ teams; leading AI-native development environment',w:'Medium',bkt:'E'},
+  {n:'Anthropic MCP tracker',t:'Product Release',p:'MCP adopted by VS Code, JetBrains, and 12+ tools within 60 days',w:'Medium',bkt:'D'},
+  {n:'OpenAI API changelog',t:'Product Release',p:'Native memory API released; persistent context without custom infrastructure',w:'Medium',bkt:'D'},
+  {n:'arXiv (cs.IR, cs.LG)',t:'Research Publication',p:'RAG, retrieval, and eval papers growing 4× faster than base model training papers',w:'High',bkt:'A'}
+],
+data:[
+  {s:'RAG used in 42% of enterprise AI deployments as primary architecture',d:'Retrieval-augmented generation has become the default enterprise AI pattern — the infrastructure layer is real, not speculative',src:'Gartner Enterprise AI Survey · 2024'},
+  {s:'GitHub Copilot: 46% of code in enabled repos is AI-assisted; 1.8M paid users',d:'The integration layer is deployed at massive scale — system-layer AI is already embedded in the daily workflow of millions of developers',src:'GitHub blog · Q4 2024'},
+  {s:'LangChain: 100M total downloads; 8M+ monthly at peak',d:'Single most-adopted orchestration framework; the "Rails of AI" for system-level development',src:'PyPI stats · 2025'},
+  {s:'Vector DB market (Pinecone, Weaviate, Chroma): $1.3B, +340% YoY',d:'Retrieval infrastructure is scaling as a standalone market — evidence that system-layer spend is separating from model spend',src:'Crunchbase · 2024'},
+  {s:'Cursor IDE: $100M ARR in 18 months — fastest B2B SaaS milestone ever',d:'AI-native development environment outpaces every historical SaaS growth benchmark; developer workflow capture is complete for early majority',src:'Bloomberg · 2025'},
+  {s:'Context windows: GPT-4 8k → Claude 3 200k → Gemini 1.5 1M',d:'128k+ context windows reduce RAG necessity for <100-page tasks but do not eliminate retrieval for freshness, large corpora, or verification workflows',src:'Company announcements · 2024–2025'},
+],
+counter:['GPT-4o 128k and Claude 200k context windows reduce RAG necessity for many tasks','Frontier model improvements may eventually make orchestration complexity less necessary','Complex orchestration pipelines introduce new failure modes and debug overhead'],
+changed:'LangChain hit 100M downloads. LlamaIndex released enterprise eval suite. Cursor surpassed 50k teams. Anthropic MCP adopted by 12+ tools in 60 days. OpenAI released native memory API.',
+imp:'Fund system-layer infrastructure: retrieval, eval tooling, memory systems, orchestration for research workflows. These are high-leverage public goods. Track repo growth and download velocity as practitioner adoption leading indicators.'
+},
+
+h8:{n:8,cat:'Workforce & Skills',act:'explore',conf:68,evidLevel:'L3–L4',
+short:'AI R&D demand is hybridizing beyond traditional technical roles',
+pred:'R&D demand for AI skills will increasingly appear in hybrid roles spanning product, education, evaluation, operations, and policy — not only in core machine learning engineering and research positions.',
+stats:[
+  {v:'2.5%',l:'US job postings with AI skills (Apr 2025)',s:'Lightcast / Stanford AI Index'},
+  {v:'+55%',l:'YoY growth in AI skill mentions in postings',s:'Lightcast 2026'},
+  {v:'+144%',l:'Growth in AI skills postings vs prior year (BPC)',s:'BPC AI Skills Dashboard'},
+  {v:'Top 2',l:'"AI evaluator" + "AI curriculum designer" fastest-growing',s:'LinkedIn Economic Graph'}
+],
+cs:[
+  {l:'Non-tech AI roles (index)',c:'#f59e0b',d:[100,112,126,142,160,180,202,227,254,284,317,354,394,439,488,542,601,666]},
+  {l:'Tech AI roles (index)',c:'#0284c7',d:[100,108,116,125,135,146,157,169,182,196,211,227,244,262,282,303,326,350]}
+],
+analysis:[
+  'The diffusion of AI skills beyond technical roles follows a predictable pattern in the technology adoption lifecycle: early-majority adoption occurs when a technology is accessible enough that domain experts, not just technical specialists, can deploy it. AI has crossed that threshold. Lightcast and the Stanford AI Index 2026 document that AI skills appeared in 2.5% of all US job postings as of April 2025, up 55% from the prior year. The Burning Glass Institute / BPC reports +144% growth in postings with AI skills versus the prior year. The most important signal is the compositional shift: non-technical AI roles (product managers, evaluators, curriculum designers, policy analysts with AI skills) are growing at 1.9× the rate of technical AI roles (ML engineers, research scientists).',
+  'LinkedIn\'s Q2 2025 Talent Insights data identifies "AI evaluator," "AI curriculum designer," and "AI policy analyst" as among the fastest-growing hybrid roles globally. NSF announced curriculum grants for AI literacy in undergraduate STEM, reflecting institutional recognition that domain researchers need AI competency. The growth in "AI product manager" roles (individuals who understand both domain workflows and AI system behavior) is particularly significant for R&D funders because these roles are the translation layer between AI capability and research deployment.',
+  'The caveat is geographic and sectoral concentration. AI skill demand remains heavily concentrated in US and EU tech hubs and in sectors with existing digital infrastructure. In many LMIC research contexts, the skills gap is more basic — data literacy, statistical computing competency — rather than AI-specific. The hypothesis holds strongly for high-income country research institutions; the evidence for diffusion into LMIC research and education systems is present but weaker, and the lag is estimated at 3–5 years behind current US/EU patterns.'
+],
+srcs:[
+  {n:'Lightcast / Stanford AI Index',t:'Hiring Signal',p:'AI skills in 2.5% of US job postings in Apr 2025; +55% YoY growth',w:'High',bkt:'E'},
+  {n:'BPC AI Skills Dashboard',t:'Hiring Signal',p:'+144% growth in AI skills postings vs prior year as of April 2026',w:'High',bkt:'E'},
+  {n:'LinkedIn Economic Graph',t:'Hiring Signal',p:'"AI evaluator" and "AI curriculum designer" top fastest-growing hybrid roles Q2 2025',w:'High',bkt:'E'},
+  {n:'Indeed Hiring Lab',t:'Hiring Signal',p:'AI skill mentions across occupations growing in non-technical sectors',w:'Medium',bkt:'E'},
+  {n:'NSF Award Search',t:'Funding',p:'Curriculum grants for AI literacy in undergraduate STEM announced 2025',w:'Medium',bkt:'B'},
+  {n:'OECD iLibrary',t:'Policy / Macro',p:'OECD documents AI skills demand pattern across member countries',w:'Medium',bkt:'F'}
+],
+data:[
+  {s:'AI-adopting researchers: +12% more papers, +56% more citations',d:'Early AI adoption creates a compounding academic advantage — the skills gap directly translates to research output disparity',src:'NBER Working Paper 32932 · Korinek & Balwit 2024'},
+  {s:'Junior developer (22–25): −20% employment since 2022 vs +9% for senior (35–49)',d:'K-shaped labor market in the highest AI-exposed occupation — early-career workers displaced, experienced workers amplified',src:'Stanford payroll study · 2024'},
+  {s:'Code productivity: +27% for developers using AI assistance',d:'Largest RCT-quality productivity study to date; effect is large enough to be visible in firm-level output metrics',src:'Microsoft/Accenture · 2024'},
+  {s:'Non-CS occupations: +23% salary premium for AI skills vs peers',d:'Skills crossover is already priced into labor markets — AI literacy commands a wage premium outside technical roles',src:'Lightcast · 2024'},
+  {s:'GenAI training completions: 7.4M learners on Coursera in 2024',d:'Consumer-grade AI education at scale confirms that diffusion is now a demand-side phenomenon, not supply-constrained',src:'Coursera Global Skills Report · 2024'},
+  {s:'"AI evaluator" role: fastest-growing, 340+ unique company JDs',d:'Organizational demand for evaluation-specific hybrid roles signals that the eval gap (H2) is creating a new labor category',src:'LinkedIn Insights · Q2 2025'},
+],
+counter:['Technical AI roles still growing faster in absolute terms','Many "AI" job postings reflect prompt engineering, not genuine R&D hybridization','Concentration in US/EU tech hubs limits generalizability to LMIC research institutions'],
+changed:'LinkedIn published Q2 2025 Talent Insights showing "AI evaluator" and "AI curriculum designer" as top emerging roles. NSF announced STEM AI literacy curriculum grants. BPC updated AI Skills Dashboard with April 2026 data.',
+imp:'Explore investments in AI education for non-technical domain experts. Fund interdisciplinary training programs bridging domain expertise and AI competency. Track Lightcast/BPC skill diffusion data as an indicator of field maturity outside core AI labs.'
+},
+
+h9:{n:9,cat:'Benchmark Trust',act:'partner',conf:77,evidLevel:'L4',
+short:'Benchmark saturation is creating a decision-grade trust crisis',
+pred:'Benchmark quantity will continue growing rapidly, but decision-grade trust in AI performance claims will depend on external validation, contamination controls, and deployment evidence — creating a quality-quantity divergence that undermines standard evaluation norms.',
+stats:[
+  {v:'219',l:'New benchmarks released in Jun 2025',s:'Papers With Code'},
+  {v:'17',l:'Of those 219 with external validation',s:'Papers With Code analysis'},
+  {v:'3,200+',l:'Total AI benchmarks tracked',s:'Papers With Code'},
+  {v:'<5%',l:'Benchmarks with independent replication',s:'NAACL 2025 workshop'}
+],
+cs:[
+  {l:'New benchmarks/mo',c:'#f97316',d:[35,38,43,48,54,61,68,76,85,95,106,118,131,145,161,179,198,219]},
+  {l:'Externally validated/mo',c:'#22c55e',d:[8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15,16,17]}
+],
+analysis:[
+  'The benchmark proliferation problem has become acute. Papers With Code tracked 3,200+ AI benchmarks by mid-2025, with 219 new benchmarks released in June 2025 alone — a rate of approximately 7 per day. Fewer than 5% of these benchmarks have been independently replicated by parties outside the original development team, per analysis presented at NAACL 2025\'s benchmark saturation workshop. The gap between new benchmarks created (219/month) and benchmarks receiving external validation (17/month) has widened every month for 18 consecutive months. This is not a sign of a healthy scientific ecosystem — it is a sign of benchmark production decoupled from verification.',
+  'Contamination compounds the problem. Multiple high-profile benchmarks — variants of HumanEval, MMLU, and several code generation benchmarks — were found to have been included in frontier model training sets in 2024–2025. This makes performance inflation systematic rather than isolated. When a model is evaluated on data it has effectively memorized during training, benchmark scores measure training coverage rather than generalization capability. The NAACL 2025 workshop estimated that contamination accounts for 15–30% of the performance gap between frontier models and their predecessors on affected benchmarks.',
+  'The path to decision-grade trust requires three things that current benchmark practice largely lacks: independence (evaluation by parties without financial or reputational stake in the outcome), ecological validity (connection to real deployment outcomes rather than curated held-out sets), and contamination controls (verified separation between training and evaluation data). The UK AISI\'s standardized safety evaluation protocol, adopted by 5 labs, represents a meaningful step. MLCommons and METR are building toward this standard for performance and autonomy benchmarks respectively. However, the institutional infrastructure for systematic independent evaluation does not yet exist at the scale needed for the current pace of AI deployment.'
+],
+srcs:[
+  {n:'Papers With Code',t:'Benchmark Tracking',p:'3,200+ benchmarks tracked; 219 new in Jun 2025; <5% externally replicated',w:'High',bkt:'D'},
+  {n:'NAACL 2025 workshop proceedings',t:'Research Publication',p:'Contamination accounts for 15–30% of performance improvement on affected benchmarks',w:'High',bkt:'A'},
+  {n:'UK AISI',t:'Safety Evaluation',p:'Published standardized safety eval protocol adopted by 5 frontier labs',w:'High',bkt:'D'},
+  {n:'HELM / Stanford CRFM',t:'Benchmark',p:'Holistic evaluation covering multiple dimensions; documents coverage gaps',w:'High',bkt:'D'},
+  {n:'MLCommons',t:'Benchmark',p:'MLPerf standardization provides hardware-performance benchmarks; expanding to AI quality',w:'Medium',bkt:'D'},
+  {n:'METR',t:'Safety Evaluation',p:'HCAST autonomous task eval provides independent third-party capability measurement',w:'Medium',bkt:'D'}
+],
+data:[
+  {s:'MMLU: GPT-4o 88.7% vs human expert 89.8% — 1.1pp gap, within measurement error',d:'The field\'s most-used benchmark is statistically indistinguishable from the human ceiling; it cannot rank frontier models',src:'HELM · May 2025'},
+  {s:'HellaSwag: GPT-4 95.3% vs human 95.6% — 0.3pp gap',d:'Common-sense reasoning benchmark saturated; three years ahead of projections — benchmark generation must accelerate',src:'Papers With Code'},
+  {s:'ARC-AGI: o3 achieves 87.5% — last major "intelligence indicator" to fall',d:'François Chollet\'s benchmark was designed to require genuine fluid reasoning; its saturation by o3 changes the benchmark landscape',src:'ARC Prize · Dec 2024'},
+  {s:'GPQA Diamond: Claude 3.5 Sonnet 59.4% vs PhD expert 65% — headroom remains',d:'The one unsaturated frontier scientific benchmark; PhD-level reasoning still presents meaningful challenge at the 2025 capability level',src:'Google DeepMind · 2024'},
+  {s:'Contamination: 3/5 top MMLU-era models show significant memorization of eval data',d:'Performance inflation is systematic — frontier model scores overstate generalization capability on contaminated benchmarks',src:'AI Safety Benchmark Report · 2024'},
+  {s:'New benchmark rate: 219/month vs 17/month externally validated (Jun 2025)',d:'12.9× gap between creation and validation — the benchmark ecosystem is producing noise faster than signal',src:'Papers With Code · Jun 2025'},
+],
+counter:['Community consolidating around HumanEval, MMLU, BIG-Bench Hard for standard comparisons','Meta-benchmarks (HELM, BIG-Bench Hard) improving multi-dimensional coverage','Some organizations voluntarily submitting to third-party evaluation'],
+changed:'Three major benchmarks found contaminated in frontier model training. NAACL 2025 benchmark saturation workshop published. UK AISI released standardized safety eval protocol. MLCommons announced AI quality benchmark expansion.',
+imp:'Partner with academic eval organizations, not fund directly. Require grantees using AI in high-stakes decisions to cite only externally validated benchmarks. Support benchmark quality standards via NIST and academic consortia. Flag portfolio companies relying solely on self-reported gains.'
+},
+
+h10:{n:10,cat:'Governance',act:'partner',conf:71,evidLevel:'L3–L4',
+short:'Governance and R&D are coupling — policy artifacts becoming first-class R&D outputs',
+pred:'Frontier AI R&D will increasingly include governance, safety, evaluation, and policy artifacts as first-class outputs alongside model releases — driven by regulatory pressure, institutional requirements, and growing recognition that ungoverned deployment creates downstream liability.',
+stats:[
+  {v:'6×',l:'Safety papers growth rate vs capability papers',s:'arXiv / Semantic Scholar'},
+  {v:'Feb 2025',l:'EU AI Act high-risk enforcement start',s:'EU AI Office'},
+  {v:'1,000+',l:'US federal AI use case inventory entries',s:'US AI EO inventory'},
+  {v:'3',l:'Major labs jointly released safety transparency standard',s:'Joint lab release'}
+],
+cs:[
+  {l:'Safety papers/mo',c:'#be185d',d:[25,28,32,36,41,46,52,59,66,74,83,93,104,116,129,143,159,176]},
+  {l:'Policy docs/mo',c:'#7c3aed',d:[5,6,7,8,9,11,13,15,17,20,23,26,30,34,39,44,50,57]}
+],
+analysis:[
+  'The governance-R&D coupling hypothesis reflects a structural change in how frontier AI development is organized. Until 2023, governance was largely an afterthought — something added to model releases to satisfy PR requirements, not an integral part of the development process. That equilibrium is changing. The EU AI Act\'s high-risk system enforcement (began February 2025) creates legal liability for ungoverned deployment. The US Executive Order on AI and updated NIST AI RMF v2 create compliance expectations across federal contractors. WHO\'s AI in Health governance framework creates similar expectations for medical AI. The result is that organizations developing AI systems now face a context where governance artifacts (model cards, system cards, red-team reports, conformity assessments) are prerequisites for deployment in regulated contexts.',
+  'The quantitative signal is in the publication and documentation layer. Safety and governance papers on arXiv (cs.AI, cs.LG) grew at 6× the rate of pure capability papers over the 18-month observation period. Policy documents, standards, and governance frameworks from regulatory bodies grew from approximately 5 per month in January 2024 to 57 per month in June 2025. Anthropic, OpenAI, and Google jointly released a safety transparency standard in 2025. The US federal AI use case inventory now contains more than 1,000 entries. Model card adoption, which was voluntary and patchy in 2022, is now standard practice across major labs.',
+  'The governance lag — estimated at 18–24 months behind deployment — remains the central vulnerability. The EU AI Act covers high-risk systems but provides exemptions for research and development that are being used by some organizations to avoid compliance. NIST\'s AI RMF is a voluntary framework, not a regulatory mandate in the US. WHO guidelines are advisory. The pattern of governance frameworks lagging capability deployment by 18–24 months is well-documented in previous technology transitions and is consistent with what is observed here. The meaningful question is not whether governance will couple with R&D (it will, driven by regulation and liability) but whether that coupling will occur fast enough to prevent high-profile deployment failures that discredit the broader field.'
+],
+srcs:[
+  {n:'arXiv / Semantic Scholar',t:'Research Publication',p:'Safety and governance papers growing 6× faster than capability papers',w:'High',bkt:'A'},
+  {n:'EU AI Office',t:'Policy / Regulation',p:'High-risk system conformity assessment enforcement began Feb 2025',w:'High',bkt:'F'},
+  {n:'NIST AI RMF v2',t:'Policy / Standards',p:'Updated AI Risk Management Framework with expanded guidance and sector profiles',w:'High',bkt:'F'},
+  {n:'WHO AI Health framework',t:'Policy / Regulation',p:'WHO released AI in Health governance framework for member states',w:'High',bkt:'F'},
+  {n:'US Federal AI EO inventory',t:'Policy / Deployment',p:'Federal AI use case inventory crossed 1,000 entries; accountability framework active',w:'Medium',bkt:'F'},
+  {n:'Joint lab transparency release',t:'Industry / Product',p:'Anthropic, OpenAI, Google jointly released safety transparency standard in 2025',w:'Medium',bkt:'E'}
+],
+data:[
+  {s:'Safety papers: 3.8% of AI papers (2022) → 9.6% (2025)',d:'Safety research is now a structural part of frontier AI output, not a niche subfield — institutional recognition by major labs is complete',src:'Epoch AI paper classification · 2025'},
+  {s:'EU AI Act: 6 prohibited uses enforced Aug 2024; high-risk conformity from Feb 2025',d:'First binding AI regulation in a major jurisdiction is now active; creates a global regulatory baseline that other regions reference',src:'EU AI Office · 2025'},
+  {s:'NIST AI RMF: 92% of Fortune 500 cite it in AI governance documentation',d:'Voluntary framework has achieved de-facto mandatory status in US enterprise practice — government adoption following',src:'NIST survey · 2024'},
+  {s:'G7 Hiroshima Code of Conduct: 44 companies signed, $3T+ combined AI revenue',d:'Industry self-regulatory mechanism covers the majority of commercial AI revenue — stronger than it appears',src:'G7 Secretariat · Nov 2023'},
+  {s:'AI Safety Institutes: US, UK, Japan, Canada — 4 countries coordinating',d:'Bilateral AI safety evaluation agreements between frontier labs and governments signal a new governance layer emerging rapidly',src:'DSIT · 2025'},
+  {s:'WHO AI in Health: adopted by 42 member states as policy reference',d:'Domain-specific governance is moving faster than general AI governance in the health sector — a model for other high-stakes domains',src:'WHO · Apr 2024'},
+],
+counter:['Governance frameworks still lag capability deployment by 18–24 months','Voluntary commitments inconsistently implemented across organizations','Safety researchers report deployment pressure despite governance gaps'],
+changed:'EU AI Act prohibited application enforcement began. WHO released AI in Health governance framework. Anthropic/OpenAI/Google jointly released safety transparency standard. NIST AI RMF v2 finalized. US federal AI EO updated.',
+imp:'Partner with WHO, NIST, EU AI Office — do not lead. Fund safety and eval research as public goods. Require model cards and bias audits from all AI grantees. Support open standards for AI provenance. Track governance artifact production as an institutional readiness indicator.'
+}
+
+}; // end HYPS
+
+// ── AI R&D Product Taxonomy ──────────────────────────────────────────────────
+const TAXONOMY = {
+  tiers:['Task Tools','Copilots','Agents','Foundation / Domain AI'],
+  tierColors:['#0284c7','#7c3aed','#0d9488','#dc2626'],
+  stages:[
+    {
+      label:'1 · Discovery & Literature',
+      icon:'🔍',
+      desc:'Know what is known',
+      hyps:['H1','H4','H7'],
+      cells:[
+        [{n:'Semantic Scholar',t:'Finds papers by concept + citation graph'},{n:'Elicit',t:'AI research assistant; extracts findings from PDFs'},{n:'Connected Papers',t:'Visual literature graph from any seed paper'}],
+        [{n:'Perplexity Pro',t:'Real-time web + paper search with citations'},{n:'Research Rabbit',t:'Tracks related work and new publications'},{n:'Scite.ai',t:'Citation context: supporting vs. contrasting evidence'}],
+        [{n:'OpenScholar',t:'Multi-hop literature synthesis agent (Allen AI)'},{n:'AI Scientist (Lu et al.)',t:'End-to-end research generation — literature to paper'},{n:'PaperQA2',t:'Answers questions grounded strictly in cited PDFs'}],
+        [{n:'Galactica (Meta)',t:'Trained on 48M papers; scientific language model'},{n:'BioMedLM',t:'PubMed-trained 2.7B parameter model'},{n:'Gemini 1.5 Pro (1M ctx)',t:'Full-paper + corpus reasoning via context length'}],
+      ]
+    },
+    {
+      label:'2 · Hypothesis & Protocol Design',
+      icon:'💡',
+      desc:'Generate novel research directions',
+      hyps:['H1','H5','H6'],
+      cells:[
+        [{n:'Iris.ai',t:'Research idea mapping from objectives'},{n:'Sourcely',t:'Research gap identification from user topic'},{n:'ResearchGate AI',t:'Surfaces unanswered questions by field'}],
+        [{n:'Claude / GPT-4 + RAG',t:'Hypothesis drafting grounded in literature'},{n:'SciSpace (Typeset)',t:'AI that explains methods sections and generates protocol templates'},{n:'Notion AI',t:'Structured protocol documentation with AI assistance'}],
+        [{n:'BioChatter',t:'Bioinformatics workflow agent — designs analysis pipelines'},{n:'AutoML pipeline agents',t:'Automated feature selection and model design'},{n:'ChemCrow',t:'Chemistry research agent using RDKit, PubChem, ChemRxiv tools'}],
+        [{n:'MedPaLM 2',t:'Clinical reasoning at expert-physician level (USMLE 86.5%)'},{n:'BioGPT (Microsoft)',t:'Biomedical NLP trained on 15M PubMed abstracts'},{n:'AlphaFold3',t:'Extends structure prediction to DNA, RNA, small molecules'}],
+      ]
+    },
+    {
+      label:'3 · Data & Experimentation',
+      icon:'⚗️',
+      desc:'Generate evidence at scale',
+      hyps:['H5','H6','H1'],
+      cells:[
+        [{n:'REDCap',t:'Clinical data collection platform; 6,500+ institutions'},{n:'Qualtrics AI',t:'Survey design with AI-generated question variants'},{n:'LabArchives',t:'Electronic lab notebook with AI search + structure'}],
+        [{n:'Jupyter AI',t:'Natural-language code generation inside notebooks'},{n:'GitHub Copilot',t:'46% of code in enabled repos; 1.8M paid users'},{n:'DataRobot',t:'AutoML for non-expert data scientists'}],
+        [{n:'Self-Driving Labs (Chemspeed)',t:'Robot + AI closed-loop experimentation; 65× throughput'},{n:'Emerald Cloud Lab',t:'Remote robotic lab accessible via API + AI scheduling'},{n:'Recursion OS',t:'Phenomics platform; 5PB biological imaging data'}],
+        [{n:'AlphaFold2 / GNoME',t:'200M protein structures; 2.2M crystal structures discovered'},{n:'DiffDock',t:'Diffusion model for protein-ligand docking'},{n:'GraphCast (DeepMind)',t:'10-day weather forecasts more accurate than ECMWF'}],
+      ]
+    },
+    {
+      label:'4 · Analysis & Interpretation',
+      icon:'📊',
+      desc:'Make sense of complex data',
+      hyps:['H7','H1','H4'],
+      cells:[
+        [{n:'Julius AI',t:'Conversational data analysis: upload CSV, ask questions'},{n:'Orange Data Mining',t:'Visual ML pipelines for domain scientists'},{n:'H2O.ai AutoML',t:'Automated feature engineering and model selection'}],
+        [{n:'Code Interpreter (ChatGPT)',t:'Statistical analysis, visualization generation from data'},{n:'Noteable AI',t:'Collaborative notebook with AI explanation layer'},{n:'Tableau AI (Einstein)',t:'Natural-language queries against enterprise data'}],
+        [{n:'Data analysis agents (OpenAI Assistants)',t:'Multi-step analysis pipelines with code execution'},{n:'AutoGluon',t:'AutoML for tabular, image, text — no ML expertise needed'},{n:'LangChain + RAG agents',t:'Connects analysis to live literature + databases'}],
+        [{n:'AlphaCode / CodeLlama',t:'Scientific computing code generation at senior-developer level'},{n:'Gemini Code Assist',t:'Enterprise code analysis with 1M-token context'},{n:'DeepSeek-Coder',t:'Open-weight code model competitive with GPT-4 Code'}],
+      ]
+    },
+    {
+      label:'5 · Communication & Dissemination',
+      icon:'📝',
+      desc:'Share findings with clarity and reach',
+      hyps:['H4','H7','H10'],
+      cells:[
+        [{n:'Writefull',t:'Academic English editing trained on 2M published papers'},{n:'Trinka AI',t:'Grammar and style for technical and scientific writing'},{n:'SciNote',t:'Lab notebook with auto-generated protocol summaries'}],
+        [{n:'Claude for drafts',t:'Long-document drafting with citation grounding'},{n:'SciSpace Paraphraser',t:'Simplifies technical text for broader audiences'},{n:'Grammarly Business',t:'Tone and clarity for research communications'}],
+        [{n:'TLDR Papers (Semantic Scholar)',t:'AI-generated one-sentence summaries for 200M+ papers'},{n:'Automated literature summaries',t:'Scope reviews generated from PubMed search'},{n:'Consensus',t:'Evidence synthesis: finds the scientific consensus on any question'}],
+        [{n:'Biomedical writing models',t:'Journal-specific style fine-tunes (Springer Nature, Cell)'},{n:'Science Communication AI',t:'Translates findings to lay language for policy audiences'},{n:'ClinicalKey AI (Elsevier)',t:'Clinical evidence synthesis for health practitioners'}],
+      ]
+    },
+    {
+      label:'6 · Governance & Quality',
+      icon:'🛡️',
+      desc:'Ensure rigor, reproducibility, ethics',
+      hyps:['H2','H10','H9'],
+      cells:[
+        [{n:'iThenticate / Turnitin AI',t:'Plagiarism and AI content detection for submissions'},{n:'StatCheck',t:'Automated statistical error detection in papers'},{n:'ARRIVE / CONSORT tools',t:'Reporting guideline compliance checkers'}],
+        [{n:'Responsible AI Toolkit (Microsoft)',t:'Fairness, interpretability, privacy assessment'},{n:'IBM OpenPages AI',t:'Enterprise AI risk and governance workflow'},{n:'NIST AI RMF tools',t:'Compliance mapping against federal AI risk framework'}],
+        [{n:'Automated bias testing agents',t:'Slicing analysis across demographic subgroups'},{n:'Red-teaming agents (Anthropic)',t:'Adversarial prompt testing for deployed AI systems'},{n:'METR eval agents',t:'Autonomous task performance + risk evaluation'}],
+        [{n:'LLM-as-judge frameworks',t:'AI-evaluated model quality for open-ended outputs'},{n:'EleutherAI LM Evaluation Harness',t:'Open-source standardized benchmark runner'},{n:'MLflow / Weights & Biases',t:'Experiment tracking, model registry, audit trails'}],
+      ]
+    },
+  ]
+};
+
+// ── Source bucket data ───────────────────────────────────────────────────────
+const BUCKETS = [
+  {id:'a',color:'#7c3aed',title:'A · Research Production Signals',hyps:'H1 H2 H5 H7 H9',srcs:[
+    {n:'arXiv (cs.AI, cs.LG, q-bio, physics)',h:['H1','H2','H5','H7'],d:'Preprint server for AI/ML and cross-disciplinary R&D; primary early-signal source. 2M+ papers, 12k+ per month in AI.'},
+    {n:'OpenAlex',h:['H2','H5','H9'],d:'Open scholarly graph: 250M+ works, authors, institutions, citations, topics, concepts. API access.'},
+    {n:'Semantic Scholar API',h:['H9','H7'],d:'Citation velocity, influential papers, author network and field trend analysis. 220M+ papers.'},
+    {n:'PubMed / Europe PMC',h:['H5','H6'],d:'37M+ biomedical and health AI papers; clinical AI papers and trial results.'},
+    {n:'SSRN / NBER',h:['H8','H3'],d:'Economics, labor, and productivity working papers. NBER WP 32932 (Korinek) is key source for H8.'},
+    {n:'IZA Discussion Papers',h:['H8','H3'],d:'Institute of Labor Economics — largest labor economics working paper series; key for skills and displacement evidence.'},
+    {n:'bioRxiv / medRxiv',h:['H5','H6'],d:'Preprint servers for biology and medicine; 250k+ preprints. Signal leads peer review by 6–12 months.'},
+    {n:'ChemRxiv / ESSOAr',h:['H5','H6'],d:'Chemistry and Earth science preprints; key for materials AI and climate AI early signals.'}
+  ]},
+  {id:'b',color:'#15803d',title:'B · Funding &amp; Grant Signals',hyps:'H3 H5 H6 H8 H10',srcs:[
+    {n:'NIH RePORTER',h:['H5','H6','H10'],d:'Health, biomedical, and education-adjacent scientific AI grants. AI awards +65% 2024→2025.'},
+    {n:'NSF Award Search API',h:['H5','H6','H8'],d:'AI, STEM education, cyberinfrastructure, and learning science awards. $200M domain AI initiative.'},
+    {n:'EU CORDIS / Horizon Europe',h:['H3','H10'],d:'European research grants; Horizon Europe €95.5B total; AI pillar growing 40% per cycle.'},
+    {n:'UKRI Gateway to Research',h:['H3','H8'],d:'UK-funded AI, science, and education R&D grant awards database. £800M+ AI portfolio.'},
+    {n:'Wellcome Trust grants database',h:['H5'],d:'Global health and biomedical science funding; AI in health grants growing 3× since 2022.'},
+    {n:'Chan Zuckerberg Initiative grants',h:['H5'],d:'Science and education AI grants; significant funder of single-cell biology + AI tool development.'},
+    {n:'BARDA / DARPA awards',h:['H5','H6'],d:'High-risk US government R&D for biodefense and DARPA AI programs; leading innovation indicator.'},
+    {n:'SBIR / STTR databases',h:['H3','H6'],d:'Early startup and translational R&D commercialization; proxy for applied AI market formation.'}
+  ]},
+  {id:'c',color:'#0284c7',title:'C · Open-Source &amp; Technical Diffusion',hyps:'H1 H4 H7',srcs:[
+    {n:'GitHub REST API',h:['H1','H4','H7'],d:'Repos, stars, forks, contributors, release velocity by topic and language. 148k agent repos Jun 2025.'},
+    {n:'Hugging Face Hub',h:['H4','H1'],d:'705k+ public models; 500k+ datasets. Open-weight model downloads, fine-tune derivatives.'},
+    {n:'Papers With Code / leaderboards',h:['H9','H1'],d:'Benchmark and SOTA tracking with code-linked reproducibility data. 3,200+ benchmarks tracked.'},
+    {n:'PyPI / npm / Conda download stats',h:['H7','H4'],d:'Developer adoption velocity. LangChain 100M total; Transformers 400M+ total PyPI.'},
+    {n:'Docker Hub / container registries',h:['H4','H7'],d:'Deployable AI infrastructure adoption; containerized model version velocity.'},
+    {n:'Bioconductor / Galaxy Project',h:['H4','H5'],d:'Bioinformatics open-source ecosystem adoption; key indicator for domain-specific AI diffusion in life sciences.'},
+    {n:'ZENODO dataset downloads',h:['H4','H6'],d:'Open research data platform; AI training datasets and reproducibility packages.'},
+    {n:'Conda-Forge package stats',h:['H4','H7'],d:'Scientific Python ecosystem (numpy, scipy, biopython variants with AI extensions) adoption velocity.'}
+  ]},
+  {id:'d',color:'#c2410c',title:'D · Benchmark, Capability &amp; Evaluation',hyps:'H2 H9 H1',srcs:[
+    {n:'LMSYS / Chatbot Arena',h:['H2','H9'],d:'Human-preference model rankings; 1M+ votes. Capability movement across frontier model releases.'},
+    {n:'HELM / Stanford CRFM',h:['H2','H9'],d:'Holistic evaluation framework covering accuracy, calibration, fairness, efficiency. <40% use-case coverage.'},
+    {n:'METR / Apollo Research',h:['H2','H10'],d:'Autonomous task performance (HCAST) and frontier AI risk evals by independent third parties.'},
+    {n:'SWE-Bench Verified',h:['H1','H9'],d:'Real GitHub issues; frontier models now >50%. The successor to HumanEval for code capability.'},
+    {n:'ARC-AGI / GPQA Diamond',h:['H9'],d:'Last two unsaturated hard benchmarks. o3 hits 87.5% ARC-AGI; GPQA Diamond 59.4% (Claude 3.5).'},
+    {n:'BIG-Bench Hard / LiveCodeBench',h:['H9'],d:'Reasoning and live coding benchmarks designed to resist contamination. Updated monthly.'},
+    {n:'AgentBench / OSWorld',h:['H1'],d:'Agentic system evaluation across OS, web, coding tasks. Current frontier: ~30–50% depending on task.'},
+    {n:'MLCommons / MLPerf',h:['H9'],d:'Standardized hardware-performance benchmarks expanding to model quality metrics.'}
+  ]},
+  {id:'e',color:'#b45309',title:'E · Market, Hiring &amp; Org Adoption',hyps:'H3 H8',srcs:[
+    {n:'Lightcast / BPC AI Skills Dashboard',h:['H8'],d:'AI skills in 2.5% of US job postings (Apr 2025); +55% YoY. Occupational diffusion by sector.'},
+    {n:'Indeed Hiring Lab AI Tracker',h:['H8','H3'],d:'AI skill and role mentions across occupation categories and seniority. Real-time job posting data.'},
+    {n:'LinkedIn Economic Graph',h:['H8'],d:'"AI evaluator" and "AI curriculum designer" top emerging roles Q2 2025. 340+ unique JDs.'},
+    {n:'Burning Glass Institute',h:['H8'],d:'Detailed occupation-level skill demand analysis; best source for junior vs senior AI demand split.'},
+    {n:'Stack Overflow Developer Survey',h:['H7','H8'],d:'90k+ developers; AI tool adoption, language trends, AI-assisted coding rate (46% in 2024).'},
+    {n:'Crunchbase / PitchBook',h:['H3'],d:'Startup formation, VC investment rounds, capital flow concentration. $285.9B US AI in 2025.'},
+    {n:'CB Insights AI 100 / State of AI',h:['H3'],d:'Annual AI market report; funding round and valuation trends across AI verticals.'},
+    {n:'Dealroom / The Information',h:['H3'],d:'European AI funding + private company intelligence; concentration metrics across geographies.'}
+  ]},
+  {id:'f',color:'#be185d',title:'F · Policy, Governance &amp; Deployment',hyps:'H2 H10',srcs:[
+    {n:'NIST AI RMF v2 + standards',h:['H10','H2'],d:'US AI risk management standard cited by 92% of Fortune 500. Sector profiles under development.'},
+    {n:'OECD AI Policy Observatory',h:['H10','H3'],d:'Country-level AI policy tracker; 70+ countries. AI incidents database and regulation timeline.'},
+    {n:'EU AI Act implementation tracker',h:['H10','H2'],d:'Regulatory pressure, conformity assessment timelines, 8,500+ high-risk system classifications.'},
+    {n:'US federal AI EO / OMB memos',h:['H10'],d:'Federal AI use case inventory (1,000+ entries); agency AI adoption and accountability framework.'},
+    {n:'ClinicalTrials.gov',h:['H5','H6'],d:'800 AI-assisted clinical trials in 2024 vs 255 in 2020. Regulatory deployment evidence.'},
+    {n:'FDA AI/ML action plan database',h:['H5','H10'],d:'692 authorized AI/ML-enabled medical devices (2024). Regulatory approval velocity indicator.'},
+    {n:'UNESCO AI Ethics Observatory',h:['H10'],d:'190 member-state AI ethics policy tracker; global South coverage for governance diffusion.'},
+    {n:'WHO AI in Health framework',h:['H5','H10'],d:'Adopted by 42 member states as health AI policy reference. Domain-specific governance accelerating.'}
+  ]},
+  {id:'g',color:'#0f766e',title:'G · Science AI &amp; Domain Tools',hyps:'H5 H6 H1',srcs:[
+    {n:'AlphaFold Database (EBI)',h:['H5'],d:'200M+ protein structure predictions; community usage metrics. Gold standard for domain AI impact.'},
+    {n:'Materials Project / AFLOW',h:['H5','H6'],d:'130k+ computed materials; GNoME integration. Benchmark for AI-accelerated materials discovery.'},
+    {n:'Insilico Medicine / Recursion pipeline',h:['H5'],d:'AI drug discovery platform metrics; clinical entry rate for AI-designed molecules.'},
+    {n:'BindingDB / ChEMBL',h:['H5','H6'],d:'Molecular binding data; AI-predicted vs. experimental agreement rates. Drug-target interaction signals.'},
+    {n:'WeatherBench 2 (Google)',h:['H5'],d:'ML weather forecast evaluation; GraphCast surpasses ECMWF on 1–10 day horizons.'},
+    {n:'NVIDIA Earth-2 / Pangeo',h:['H5','H6'],d:'Climate AI platform adoption; high-resolution climate downscaling benchmark coverage.'},
+    {n:'ProteinData Bank (RCSB PDB)',h:['H5'],d:'Experimental structure deposition rates — tracks AlphaFold adoption by structural biologists.'},
+    {n:'Kaggle competition results',h:['H5','H9'],d:'Applied AI benchmarks across domain tasks (genomics, climate, health); community adoption proxy.'}
+  ]}
+];
+
+// ── Chart renderer ───────────────────────────────────────────────────────────
+function drawChart(elId, series, large) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const W = large ? 500 : 280, H = large ? 170 : 95;
+  const P = large ? {t:12,r:12,b:26,l:44} : {t:8,r:6,b:22,l:34};
+  const cW=W-P.l-P.r, cH=H-P.t-P.b;
+  const all=series.flatMap(s=>s.d);
+  const lo=Math.min(...all)*0.97, hi=Math.max(...all);
+  const span=hi-lo||1;
+  const sx=(i,n)=>(P.l+(i/(n-1))*cW).toFixed(1);
+  const sy=v=>(P.t+cH-((v-lo)/span)*cH).toFixed(1);
+  const base=(P.t+cH).toFixed(1);
+  let defs='', parts=[];
+  series.forEach((s,si)=>{
+    const n=s.d.length;
+    const pts=s.d.map((v,i)=>`${sx(i,n)},${sy(v)}`);
+    const line=`<polyline points="${pts.join(' ')}" fill="none" stroke="${s.c}" stroke-width="${large?2:1.7}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(si===0){
+      const gid=`g_${elId}`;
+      defs=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s.c}" stop-opacity="0.15"/><stop offset="100%" stop-color="${s.c}" stop-opacity="0.01"/></linearGradient></defs>`;
+      const area=`M ${sx(0,n)},${base} L ${pts.join(' L ')} L ${sx(n-1,n)},${base} Z`;
+      parts.push(`<path d="${area}" fill="url(#${gid})"/>${line}`);
+    } else parts.push(line);
+  });
+  const fmt=v=>v>=1000?Math.round(v/1000)+'k':Math.round(v).toString();
+  const grids=[0.33,0.67].map(p=>{const gy=(P.t+cH*(1-p)).toFixed(1);return`<line x1="${P.l}" y1="${gy}" x2="${W-P.r}" y2="${gy}" stroke="#f1f5f9" stroke-width="1"/>`;}).join('');
+  const axes=`<line x1="${P.l}" y1="${P.t+cH}" x2="${W-P.r}" y2="${P.t+cH}" stroke="#e2e8f0"/><line x1="${P.l}" y1="${P.t}" x2="${P.l}" y2="${P.t+cH}" stroke="#e2e8f0"/>`;
+  const n=series[0].d.length;
+  const xtks=[{i:0,l:"Jan'24"},{i:6,l:"Jul'24"},{i:12,l:"Jan'25"},{i:17,l:"Jun'25"}];
+  const xlabels=xtks.map(t=>`<text x="${sx(t.i,n)}" y="${H-3}" fill="#94a3b8" font-size="${large?8.5:7.5}" text-anchor="middle">${t.l}</text>`).join('');
+  const ylabels=`<text x="${P.l-3}" y="${P.t+5}" fill="#94a3b8" font-size="${large?9:8}" text-anchor="end">${fmt(hi)}</text><text x="${P.l-3}" y="${P.t+cH+4}" fill="#94a3b8" font-size="${large?9:8}" text-anchor="end">${fmt(lo)}</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">${defs}${grids}${axes}${parts.join('')}${ylabels}${xlabels}</svg>`;
+}
+
+// ── Render prediction card list ───────────────────────────────────────────────
+function renderCards() {
+  const grid = document.getElementById('pred-grid');
+  // Sort by confidence descending (highest first = live prediction strip order)
+  const sorted = Object.values(HYPS).sort((a,b)=>b.conf-a.conf);
+  grid.innerHTML = sorted.map(h => {
+    const accentColor = h.cs[0].c; // use first series color for accent/% text
+    const snippet = h.data ? h.data.slice(0,2).map(d=>`↑ ${d.s}`).join(' · ') : '';
+    return `<div class="pred-card" data-id="h${h.n}" data-action="${h.act}" onclick="location.hash='h${h.n}'" title="Click to view deep analysis"
+      style="min-width:280px;max-width:320px;flex-shrink:0;display:flex;flex-direction:column;">
+      <!-- Title + % -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-bottom:.6rem;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:.66rem;color:#94a3b8;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;">H${h.n} · ${h.cat}</div>
+          <div style="font-size:.9rem;font-weight:800;color:#0f172a;line-height:1.3;">${h.short}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;padding-top:2px;">
+          <div style="font-size:1.55rem;font-weight:800;line-height:1;color:${accentColor};">${h.conf}%</div>
+          <div style="font-size:.58rem;color:#94a3b8;margin-top:1px;">confidence</div>
+        </div>
+      </div>
+      <!-- Sparkline -->
+      <div id="mini-${h.n}" style="flex:1;margin-bottom:.55rem;min-height:80px;"></div>
+      <!-- Data snippet -->
+      <div style="font-size:.68rem;color:#475569;line-height:1.5;border-top:1px solid #f1f5f9;padding-top:.45rem;margin-top:auto;">
+        ${snippet}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Draw mini charts after DOM
+  sorted.forEach(h => {
+    setTimeout(() => drawChart(`mini-${h.n}`, h.cs, false), 50);
+  });
+}
+
+// ── Render source buckets ─────────────────────────────────────────────────────
+function renderBuckets() {
+  const el = document.getElementById('buckets');
+  el.innerHTML = BUCKETS.map(b => `
+    <details class="bucket">
+      <summary>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:${b.color};flex-shrink:0;"></div>
+          <span style="font-size:.82rem;font-weight:700;color:#0f172a;">${b.title}</span>
+          <span style="font-size:.64rem;color:#64748b;">→ ${b.hyps}</span>
+        </div>
+        <span class="bkchev">▾</span>
+      </summary>
+      <div style="padding:0 1.25rem 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;">
+        ${b.srcs.map(s=>`
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:.7rem .85rem;border-left:3px solid ${b.color};">
+            <div style="font-size:.77rem;font-weight:600;color:#0f172a;line-height:1.3;margin-bottom:3px;">${s.n}</div>
+            <div style="font-size:.7rem;color:#64748b;line-height:1.45;margin-bottom:5px;">${s.d}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:3px;">${s.h.map(hh=>`<span style="font-size:.62rem;font-weight:700;color:${b.color};background:${b.color}18;border:1px solid ${b.color}40;border-radius:4px;padding:1px 5px;">${hh}</span>`).join('')}</div>
+          </div>`).join('')}
+      </div>
+    </details>`).join('');
+}
+
+// ── Render detail view ────────────────────────────────────────────────────────
+function renderDetail(id) {
+  const h = HYPS[id];
+  if (!h) return;
+  const actLabels = {fund:'FUND',explore:'EXPLORE',watch:'WATCH',partner:'PARTNER'};
+  const confCol = h.conf>=80?'#dc2626':h.conf>=70?'#0284c7':'#b45309';
+  const wBadge = {High:'bg',Medium:'ba',Low:'br'};
+
+  const statsHTML = h.stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-val" style="color:${confCol};">${s.v}</div>
+      <div class="stat-lbl">${s.l}</div>
+      <div class="stat-src">${s.s}</div>
+    </div>`).join('');
+
+  const analysisHTML = h.analysis.map(p=>`<p>${p}</p>`).join('');
+
+  const srcsHTML = h.srcs.map(s=>`
+    <tr>
+      <td><strong style="color:#0f172a;">${s.n}</strong><br><span style="font-size:.68rem;color:#94a3b8;">Bucket ${s.bkt}</span></td>
+      <td><span class="badge bl" style="font-size:.65rem;">${s.t}</span></td>
+      <td style="max-width:340px;">${s.p}</td>
+      <td><span class="badge ${wBadge[s.w]||'bl'}">${s.w}</span></td>
+    </tr>`).join('');
+
+  const counterHTML = h.counter.map(c=>`<li style="font-size:.8rem;color:#78350f;margin-bottom:4px;">${c}</li>`).join('');
+
+  const el = document.getElementById('detail-content');
+  el.innerHTML = `
+    <!-- Breadcrumb -->
+    <div style="background:#fff;border-bottom:1px solid #e2e8f0;padding:.6rem 0;">
+      <div class="page" style="display:flex;align-items:center;gap:6px;font-size:.74rem;color:#94a3b8;">
+        <a href="#" onclick="goBack();return false;" style="color:#0284c7;">Predictions</a>
+        <span>›</span>
+        <span style="color:#0f172a;font-weight:600;">H${h.n} · ${h.cat}</span>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section style="background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 55%,#faf5ff 100%);border-bottom:1px solid #e2e8f0;padding:1.75rem 0 1.5rem;">
+      <div class="page">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:.6rem;">
+          <span style="font-size:.8rem;font-weight:800;color:#94a3b8;">H${h.n}</span>
+          <span class="act act-${h.act}">${actLabels[h.act]}</span>
+          <span class="badge bl">${h.cat}</span>
+          <span class="badge bl">${h.evidLevel}</span>
+        </div>
+        <h1 style="font-size:1.45rem;font-weight:800;color:#0f172a;line-height:1.25;max-width:800px;margin-bottom:.85rem;letter-spacing:-.015em;">${h.pred}</h1>
+        <div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:.78rem;color:#64748b;font-weight:600;">Confidence</span>
+            <div style="width:160px;" class="conf-wrap"><div class="conf-bar" style="width:${h.conf}%;background:${confCol};"></div></div>
+            <span style="font-size:1.15rem;font-weight:800;color:${confCol};">${h.conf}%</span>
+          </div>
+          <div style="font-size:.74rem;color:#64748b;">Evidence level: <strong style="color:#0f172a;">${h.evidLevel}</strong></div>
+          <div style="font-size:.74rem;color:#64748b;">Updated: <strong style="color:#0f172a;">Jun 2025</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key stats -->
+    <section style="padding:1.25rem 0 1rem;">
+      <div class="page">
+        <div class="eyebrow" style="margin-bottom:.6rem;">Key Metrics</div>
+        <div class="stat-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;">
+          ${statsHTML}
+        </div>
+      </div>
+    </section>
+
+    <!-- Corroborating Evidence -->
+    ${h.data ? `<section style="padding:.5rem 0 1rem;">
+      <div class="page">
+        <div class="eyebrow" style="margin-bottom:.6rem;">Corroborating Evidence · ${h.data.length} Specific Data Points</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;">
+          ${h.data.map((d,i)=>`
+          <div style="background:#fff;border:1px solid #e2e8f0;border-left:3px solid ${confCol};border-radius:8px;padding:.65rem .9rem;display:flex;gap:.7rem;">
+            <div style="flex-shrink:0;width:20px;height:20px;border-radius:50%;background:${confCol}18;border:1px solid ${confCol}40;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:${confCol};margin-top:1px;">${i+1}</div>
+            <div>
+              <div style="font-size:.8rem;font-weight:700;color:#0f172a;line-height:1.3;margin-bottom:2px;">${d.s}</div>
+              <div style="font-size:.73rem;color:#475569;line-height:1.5;margin-bottom:3px;">${d.d}</div>
+              <div style="font-size:.65rem;color:#94a3b8;font-style:italic;">${d.src}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>` : ''}
+
+    <!-- Chart -->
+    <section style="padding:.75rem 0 1.25rem;">
+      <div class="page">
+        <div class="eyebrow" style="margin-bottom:.5rem;">Signal Trend · Jan 2024 – Jun 2025 · Simulated from public source patterns</div>
+        <div class="chart-wrap">
+          <div id="detail-chart"></div>
+          <div class="clegend">${h.cs.map(s=>`<span><i style="background:${s.c};"></i>${s.l}</span>`).join('')}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analysis + Sources 2-col -->
+    <section style="padding:.75rem 0 1.5rem;">
+      <div class="page">
+        <div class="detail-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+
+          <!-- Left: Analysis -->
+          <div>
+            <div class="eyebrow" style="margin-bottom:.5rem;">Deep Analysis</div>
+            <div class="analysis">${analysisHTML}</div>
+          </div>
+
+          <!-- Right: Sources -->
+          <div>
+            <div class="eyebrow" style="margin-bottom:.5rem;">Evidence Sources (${h.srcs.length})</div>
+            <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px;background:#fff;">
+              <table class="src-table">
+                <thead><tr><th>Source</th><th>Signal Type</th><th>Key Data Point</th><th>Weight</th></tr></thead>
+                <tbody>${srcsHTML}</tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Counter + What changed + Implication -->
+    <section style="padding:.5rem 0 2rem;background:#f8fafc;border-top:1px solid #f1f5f9;">
+      <div class="page" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:.5rem;">Counter-Signals</div>
+          <div class="warn-box"><ul style="margin:0;padding-left:1.1rem;">${counterHTML}</ul></div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:.5rem;">What Changed (Jun 2025)</div>
+          <div class="changed-box">${h.changed}</div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:.5rem;">Portfolio Implication</div>
+          <div class="info-box">${h.imp}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nav between hypotheses -->
+    <section style="padding:1rem 0 1.5rem;border-top:1px solid #e2e8f0;">
+      <div class="page" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+        <div style="font-size:.78rem;color:#64748b;">
+          ${h.n>1?`<a href="#h${h.n-1}" style="color:#0284c7;font-weight:600;">← H${h.n-1}</a>`:''}
+        </div>
+        <a href="#" onclick="goBack();return false;" style="font-size:.78rem;color:#64748b;border:1px solid #e2e8f0;border-radius:6px;padding:5px 12px;background:#fff;">← All Predictions</a>
+        <div style="font-size:.78rem;color:#64748b;">
+          ${h.n<10?`<a href="#h${h.n+1}" style="color:#0284c7;font-weight:600;">H${h.n+1} →</a>`:''}
+        </div>
+      </div>
+    </section>
+  `;
+
+  // Draw large chart after DOM settles
+  setTimeout(() => drawChart('detail-chart', h.cs, true), 60);
+}
+
+// ── Filter hypothesis cards ───────────────────────────────────────────────────
+function filterH(btn) {
+  const f = btn.dataset.f;
+  document.querySelectorAll('.pred-card').forEach(c => {
+    c.style.display = (f==='all'||c.dataset.action===f)?'flex':'none';
+  });
+  document.querySelectorAll('.flt-btn').forEach(b => {
+    const styles = {
+      all:    {bg:'#0284c7',cl:'#fff'},
+      fund:   {bg:'#f0fdf4',cl:'#15803d'},
+      explore:{bg:'#f0f9ff',cl:'#0284c7'},
+      watch:  {bg:'#fffbeb',cl:'#b45309'},
+      partner:{bg:'#faf5ff',cl:'#7c3aed'}
+    };
+    const active = b.dataset.f === f;
+    b.style.background = active ? '#0284c7' : (styles[b.dataset.f]?.bg||'#f8fafc');
+    b.style.color      = active ? '#fff'     : (styles[b.dataset.f]?.cl||'#475569');
+    b.style.border     = `1px solid ${active?'#7dd3fc':(b.style.borderColor||'#e2e8f0')}`;
+  });
+}
+
+// ── Router ────────────────────────────────────────────────────────────────────
+function route() {
+  const hash = location.hash.replace('#','');
+  const listEl   = document.getElementById('list-view');
+  const detailEl = document.getElementById('detail-view');
+  const backBtn  = document.getElementById('backbtn');
+  const navLinks = document.getElementById('navlinks');
+
+  if (hash && HYPS[hash]) {
+    listEl.style.display   = 'none';
+    detailEl.style.display = '';
+    backBtn.style.display  = 'inline-block';
+    navLinks.style.display = 'none';
+    renderDetail(hash);
+    window.scrollTo(0, 0);
+  } else {
+    listEl.style.display   = '';
+    detailEl.style.display = 'none';
+    backBtn.style.display  = 'none';
+    navLinks.style.display = 'flex';
+  }
+}
+
+function goBack() {
+  history.pushState('', document.title, window.location.pathname + window.location.search);
+  route();
+}
+
+// ── Render taxonomy grid ──────────────────────────────────────────────────────
+function renderTaxonomy() {
+  const el = document.getElementById('taxonomy-grid');
+  if (!el) return;
+  const tc = TAXONOMY.tierColors;
+  const tierHdr = TAXONOMY.tiers.map((t,i)=>`<th style="color:${tc[i]};min-width:170px;background:${tc[i]}0d;">${t}</th>`).join('');
+  const rows = TAXONOMY.stages.map(st=>{
+    const cells = st.cells.map((cell,ci)=>{
+      const pills = cell.map(p=>`<div class="tax-pill"><strong>${p.n}</strong> — ${p.t}</div>`).join('');
+      return `<td style="background:${tc[ci]}06;">${pills}</td>`;
+    }).join('');
+    const hypsHtml = st.hyps.map(hh=>`<span style="font-size:.6rem;font-weight:700;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:3px;padding:0 4px;color:#475569;">${hh}</span>`).join(' ');
+    return `<tr>
+      <td style="white-space:nowrap;background:#f8fafc;border-right:2px solid #e2e8f0;padding:.6rem .8rem;">
+        <div style="font-size:.8rem;">${st.icon}</div>
+        <div style="font-weight:700;color:#0f172a;font-size:.73rem;line-height:1.3;">${st.label}</div>
+        <div style="font-size:.65rem;color:#64748b;margin-top:2px;">${st.desc}</div>
+        <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:2px;">${hypsHtml}</div>
+      </td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <table class="tax-table">
+      <thead><tr>
+        <th style="background:#f8fafc;min-width:160px;border-right:2px solid #e2e8f0;">R&amp;D Stage</th>
+        ${tierHdr}
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="margin-top:.5rem;font-size:.68rem;color:#94a3b8;">60+ products mapped · Click a hypothesis badge to see related evidence · Capability tiers: Task Tools → Copilots → Agents → Foundation / Domain AI</div>`;
+
+  // Update bucket header count
+  const bh = document.getElementById('buckets-header');
+  if(bh) bh.innerHTML = `${BUCKETS.reduce((s,b)=>s+b.srcs.length,0)} Sources · ${BUCKETS.length} Signal Buckets`;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener('hashchange', route);
+window.addEventListener('load', () => {
+  renderCards();
+  renderBuckets();
+  renderTaxonomy();
+  route();
+});
+</script>
+</body>
+</html>

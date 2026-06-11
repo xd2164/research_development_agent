@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Labor Displacement — CDM Prediction | AI R&D Observatory</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--border:#e2e8f0;--accent:#0284c7;--text:#1e293b;--muted:#64748b}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
+.chip-auto{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:3px;padding:1px 5px;font-size:10px;white-space:nowrap}
+.chip-reorg{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:3px;padding:1px 5px;font-size:10px;white-space:nowrap}
+.chip-stable{background:#f8fafc;color:#475569;border:1px solid #e2e8f0;border-radius:3px;padding:1px 5px;font-size:10px;white-space:nowrap}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-white border-b border-slate-200 px-6 py-3 flex items-center gap-3">
+  <a href="observatory-v4.html" class="text-sky-600 hover:text-sky-800 text-sm font-medium flex items-center gap-1">
+    &#8592; AI R&D Observatory
+  </a>
+  <span class="text-slate-300">|</span>
+  <span class="text-slate-500 text-sm">Composite Displacement Model · Prediction Output</span>
+  <div class="ml-auto flex items-center gap-2">
+    <span class="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">CDM v0.2</span>
+    <span class="text-xs text-slate-400">5-yr horizon · 19 NAICS sectors · 3k MC draws</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="bg-white border-b border-slate-200 px-6 py-10">
+  <div class="max-w-5xl mx-auto">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="text-xs font-semibold uppercase tracking-wider text-sky-600">Model-Backed Prediction</span>
+      <span class="text-slate-300">·</span>
+      <span class="text-xs text-slate-400">Base scenario · Bessen's identity · BLS QCEW 2023 baseline</span>
+    </div>
+    <h1 class="text-3xl font-bold text-slate-900 leading-tight mb-3">
+      AI will displace a net <span class="text-red-600">501,055</span> US private-sector workers<br>
+      over five years under the base scenario
+    </h1>
+    <p class="text-slate-500 text-base max-w-3xl mb-5">
+      689k gross job losses across 14 sectors, offset by 188k gains in 5 high-elasticity sectors.
+      Administrative &amp; Support Services absorbs 40% of all losses. Two sectors — Professional/Scientific/Technical and Information — grow through demand elasticity above 1.0.
+      Workforce readiness (Gate 2) creates a ±165k swing larger than three of five scenario differences.
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <span class="px-3 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm font-medium">−501k net (base)</span>
+      <span class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-sm font-medium">Range: −278k to −691k across 5 scenarios</span>
+      <span class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-sm font-medium">P50 (Monte Carlo): −445k</span>
+      <span class="px-3 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 text-sm font-medium">Gate 2: ±165k swing from readiness</span>
+    </div>
+  </div>
+</section>
+
+<!-- STAT CARDS -->
+<div class="max-w-5xl mx-auto px-6 py-6">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Net Jobs · Base</div>
+      <div class="text-2xl font-bold text-red-600">−501,055</div>
+      <div class="text-xs text-slate-400 mt-1">5-year horizon</div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Gross Losses</div>
+      <div class="text-2xl font-bold text-slate-800">−689,090</div>
+      <div class="text-xs text-slate-400 mt-1">Across 14 sectors</div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Gross Gains</div>
+      <div class="text-2xl font-bold text-emerald-600">+188,035</div>
+      <div class="text-xs text-slate-400 mt-1">Across 5 sectors</div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">% of Workforce</div>
+      <div class="text-2xl font-bold text-slate-800">−0.35%</div>
+      <div class="text-xs text-slate-400 mt-1">of 144.5M baseline</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO COMPARISON -->
+<div class="max-w-5xl mx-auto px-6 pb-4">
+  <div class="bg-white rounded-xl border border-slate-200 p-6">
+    <h2 class="text-base font-semibold text-slate-900 mb-1">Scenario Comparison</h2>
+    <p class="text-sm text-slate-500 mb-5">Five pre-defined scenarios modulate capability doubling speed, productivity uplift, and compute cost decline rate over the 5-year horizon.</p>
+    <div id="scenario-chart"></div>
+  </div>
+</div>
+
+<!-- SECTOR BREAKDOWN -->
+<div class="max-w-5xl mx-auto px-6 pb-4">
+  <div class="bg-white rounded-xl border border-slate-200 p-6">
+    <h2 class="text-base font-semibold text-slate-900 mb-1">19-Sector Breakdown · Base Scenario</h2>
+    <p class="text-sm text-slate-500 mb-1">Sorted from largest loss to largest gain. Bars share the same scale (274k = full width). Archetype = CDM demand-elasticity classification.</p>
+    <div class="flex gap-4 mt-3 mb-4 text-xs text-slate-500">
+      <span class="flex items-center gap-1"><span style="display:inline-block;width:10px;height:10px;background:#ef4444;border-radius:2px"></span> Job losses</span>
+      <span class="flex items-center gap-1"><span style="display:inline-block;width:10px;height:10px;background:#22c55e;border-radius:2px"></span> Job gains</span>
+      <span class="ml-auto chip-auto">auto-risk</span> <span>= inelastic demand + high exposure</span>
+      <span class="chip-reorg">reorganize</span> <span>= elastic demand absorbs productivity</span>
+    </div>
+    <div id="sector-chart" class="overflow-x-auto"></div>
+  </div>
+</div>
+
+<!-- E2W GATE 2 -->
+<div class="max-w-5xl mx-auto px-6 pb-4">
+  <div class="bg-white rounded-xl border border-slate-200 p-6">
+    <h2 class="text-base font-semibold text-slate-900 mb-1">Gate 2: Workforce Readiness (E2W Overlay)</h2>
+    <p class="text-sm text-slate-500 mb-5">Same base scenario, three workforce readiness profiles. High readiness cuts net displacement by 35%. Low readiness worsens it by 33%.</p>
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+        <div class="text-sm font-semibold text-emerald-700 mb-1">High Readiness</div>
+        <div class="text-3xl font-bold text-emerald-700 my-3">−326,346</div>
+        <div class="text-xs text-emerald-600">−0.23% of workforce</div>
+        <div class="mt-2 pt-2 border-t border-emerald-200 text-xs text-slate-500">+174,709 fewer losses vs baseline</div>
+      </div>
+      <div class="rounded-xl border border-sky-200 bg-sky-50 p-5 text-center">
+        <div class="text-sm font-semibold text-sky-700 mb-1">National Average</div>
+        <div class="text-3xl font-bold text-sky-700 my-3">−501,055</div>
+        <div class="text-xs text-sky-600">−0.35% of workforce</div>
+        <div class="mt-2 pt-2 border-t border-sky-200 text-xs text-slate-500">Baseline (no E2W intervention)</div>
+      </div>
+      <div class="rounded-xl border border-red-200 bg-red-50 p-5 text-center">
+        <div class="text-sm font-semibold text-red-700 mb-1">Low Readiness</div>
+        <div class="text-3xl font-bold text-red-700 my-3">−664,980</div>
+        <div class="text-xs text-red-600">−0.46% of workforce</div>
+        <div class="mt-2 pt-2 border-t border-red-200 text-xs text-slate-500">−163,925 more losses vs baseline</div>
+      </div>
+    </div>
+    <div class="pt-4 border-t border-slate-100">
+      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">E2W OVERLAY CHANNELS</div>
+      <div class="grid grid-cols-3 gap-4 text-sm text-slate-600">
+        <div><span class="font-medium text-slate-700">Friction Relief:</span> Workforce readiness reduces deployment friction, slowing the realized AI adoption rate before Gate 1 finishes.</div>
+        <div><span class="font-medium text-slate-700">Net Displacement Relief:</span> Re-employment &amp; transition programs soften the net job-loss ratio after adoption occurs.</div>
+        <div><span class="font-medium text-slate-700">Wage Pass-Through:</span> Whether productivity gains reach workers as wages or stay as profit — affects demand-side job recovery.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MONTE CARLO -->
+<div class="max-w-5xl mx-auto px-6 pb-4">
+  <div class="bg-white rounded-xl border border-slate-200 p-6">
+    <h2 class="text-base font-semibold text-slate-900 mb-1">Uncertainty Distribution · 3,000 Monte Carlo Draws</h2>
+    <p class="text-sm text-slate-500 mb-5">Triangular priors over 6 parameters: capability doubling speed, productivity uplift, compute cost decline, adoption rate, elasticity variance, friction. Base scenario, national-average E2W.</p>
+    <div id="mc-chart"></div>
+    <div class="grid grid-cols-4 gap-3 mt-5">
+      <div class="rounded-lg bg-red-50 border border-red-100 p-3 text-center">
+        <div class="text-xs font-medium text-red-600 mb-1">P10 · Pessimistic</div>
+        <div class="text-xl font-bold text-red-700">−705,453</div>
+        <div class="text-xs text-red-400 mt-1">90th pct of loss</div>
+      </div>
+      <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-center">
+        <div class="text-xs font-medium text-slate-600 mb-1">Mean</div>
+        <div class="text-xl font-bold text-slate-700">−460,610</div>
+        <div class="text-xs text-slate-400 mt-1">Avg across all draws</div>
+      </div>
+      <div class="rounded-lg bg-sky-50 border border-sky-100 p-3 text-center">
+        <div class="text-xs font-medium text-sky-600 mb-1">P50 · Median</div>
+        <div class="text-xl font-bold text-sky-700">−444,891</div>
+        <div class="text-xs text-sky-400 mt-1">50th percentile</div>
+      </div>
+      <div class="rounded-lg bg-emerald-50 border border-emerald-100 p-3 text-center">
+        <div class="text-xs font-medium text-emerald-600 mb-1">P90 · Optimistic</div>
+        <div class="text-xl font-bold text-emerald-700">−236,758</div>
+        <div class="text-xs text-emerald-400 mt-1">10th pct of loss</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYSIS -->
+<div class="max-w-5xl mx-auto px-6 pb-4">
+  <div class="grid grid-cols-2 gap-4">
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-900 mb-3">What Drives the Prediction</h3>
+      <div class="space-y-3 text-sm text-slate-600">
+        <p><strong class="text-slate-800">Bessen's identity</strong> is the core mechanism: Δemployment% = (elasticity − 1) × productivity gain. When demand elasticity &lt; 1, higher AI productivity shrinks the sector. Administrative Services has elasticity ≈ 0.3 — a 4.6× productivity gain translates to −3.2% employment, or 274k jobs over five years.</p>
+        <p><strong class="text-slate-800">Information inverts this.</strong> With elasticity ≈ 1.6 and 78% realized adoption by 2029, the sector produces +2.4% employment growth — 73k new roles. Professional/Scientific/Technical adds 101k through the same mechanism.</p>
+        <p><strong class="text-slate-800">Gate 1 is where optimism gets tested.</strong> High capability share ≠ high deployment. Economic viability — whether AI replacement is cheaper than human labor — filters out 15–25% of technically-capable tasks per sector. Health Care has 40% capability share but only 12% deployable share due to trust and regulatory drag.</p>
+        <p><strong class="text-slate-800">The MC spread (P10–P90 = 469k range)</strong> reflects how sensitive outcomes are to adoption pace and elasticity uncertainty. The right tail is tighter than the left — extreme pessimistic scenarios are more likely than extreme optimistic ones at the parameter priors used.</p>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-900 mb-3">Observatory Connections</h3>
+      <div class="space-y-3 text-sm text-slate-600">
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+          <div class="font-medium text-slate-700 text-xs mb-1">H8 · Skills Hybridizing</div>
+          CDM confirms sector bifurcation: 5 sectors gain jobs, 14 lose. Gainers share high demand elasticity and knowledge-work characteristics — exactly where AI+human hybrid roles emerge.
+        </div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+          <div class="font-medium text-slate-700 text-xs mb-1">H3 · Compute Concentration</div>
+          Rapid Transformation scenario adds 190k more displaced vs Status Quo. Concentrated compute access — if it accelerates capability doubling below 14.7 months — maps directly to this scenario.
+        </div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+          <div class="font-medium text-slate-700 text-xs mb-1">H5 · Domain-Specific AI</div>
+          Health Care (+9.5k) and Education (−13k) demonstrate that domain trust constraints are real deployment brakes. High capability share does not equal high deployment without trust/regulatory clearance.
+        </div>
+        <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+          <div class="font-medium text-emerald-700 text-xs mb-1">Foundation Lens · Portfolio Implication</div>
+          E2W Gate 2 swing (±165k) exceeds scenario differences between Status Quo, Overhang, and Steady. Workforce transition programs are a larger lever than "which AI scenario plays out."
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- METHODOLOGY -->
+<div class="max-w-5xl mx-auto px-6 pb-8">
+  <div class="bg-white rounded-xl border border-slate-200 p-6">
+    <h3 class="font-semibold text-slate-900 mb-4">Model Provenance &amp; Parameters</h3>
+    <div class="grid grid-cols-2 gap-8 text-sm">
+      <div>
+        <table class="w-full text-left">
+          <thead><tr class="border-b border-slate-100">
+            <th class="pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Component</th>
+            <th class="pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Source</th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-50 text-slate-600">
+            <tr><td class="py-2 font-medium text-slate-700">Employment baseline</td><td class="py-2">BLS QCEW 2023 (144.5M private)</td></tr>
+            <tr><td class="py-2 font-medium text-slate-700">AI adoption anchors</td><td class="py-2">BTOS 2023 (Census / BLS)</td></tr>
+            <tr><td class="py-2 font-medium text-slate-700">Task capability scores</td><td class="py-2">Eloundou et al. 2023 (GPTs are GPTs)</td></tr>
+            <tr><td class="py-2 font-medium text-slate-700">Demand elasticities</td><td class="py-2">Bessen 2023, sector estimates</td></tr>
+            <tr><td class="py-2 font-medium text-slate-700">Productivity uplift</td><td class="py-2">Li &amp; Brynjolfsson 2024</td></tr>
+            <tr><td class="py-2 font-medium text-slate-700">Compute cost curve</td><td class="py-2">Epoch AI 2024</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Base Scenario Parameters</div>
+        <div class="space-y-2 text-slate-600">
+          <div class="flex justify-between border-b border-slate-50 pb-1"><span>Horizon</span><span class="font-medium text-slate-800">5 years</span></div>
+          <div class="flex justify-between border-b border-slate-50 pb-1"><span>Capability doubling</span><span class="font-medium text-slate-800">14.7 months</span></div>
+          <div class="flex justify-between border-b border-slate-50 pb-1"><span>Productivity uplift</span><span class="font-medium text-slate-800">25%</span></div>
+          <div class="flex justify-between border-b border-slate-50 pb-1"><span>Compute cost decline</span><span class="font-medium text-slate-800">40%/yr</span></div>
+          <div class="flex justify-between border-b border-slate-50 pb-1"><span>E2W baseline profile</span><span class="font-medium text-slate-800">National average (0.5)</span></div>
+          <div class="flex justify-between"><span>Monte Carlo draws</span><span class="font-medium text-slate-800">3,000</span></div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400">
+          CDM v0.2 · Python stdlib only · Ported from jobsdata.ai · Run June 2025
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="border-t border-slate-200 py-6 px-6">
+  <div class="max-w-5xl mx-auto flex items-center justify-between text-sm text-slate-400">
+    <span>AI R&D Acceleration Observatory · CDM Prediction Module · June 2025</span>
+    <a href="observatory-v4.html" class="text-sky-600 hover:text-sky-800">&#8592; Back to Observatory</a>
+  </div>
+</footer>
+
+<script>
+const SECTORS = [
+  {name:"Administrative & Support",     jobs:-274007, arch:"auto-risk",   emp:8.6},
+  {name:"Retail Trade",                 jobs:-128377, arch:"less-change", emp:15.6},
+  {name:"Wholesale Trade",              jobs:-75249,  arch:"reorganize",  emp:6.0},
+  {name:"Manufacturing",                jobs:-62254,  arch:"less-change", emp:13.0},
+  {name:"Accommodation & Food",         jobs:-39411,  arch:"less-change", emp:13.0},
+  {name:"Other Services",               jobs:-32006,  arch:"less-change", emp:5.7},
+  {name:"Transportation & Warehousing", jobs:-18669,  arch:"less-change", emp:6.7},
+  {name:"Finance & Insurance",          jobs:-16385,  arch:"less-change", emp:6.6},
+  {name:"Real Estate",                  jobs:-15689,  arch:"less-change", emp:2.4},
+  {name:"Educational Services",         jobs:-13158,  arch:"less-change", emp:13.6},
+  {name:"Construction",                 jobs:-7164,   arch:"less-change", emp:8.0},
+  {name:"Agriculture",                  jobs:-4222,   arch:"less-change", emp:2.4},
+  {name:"Mining & Quarrying",           jobs:-1295,   arch:"less-change", emp:0.6},
+  {name:"Utilities",                    jobs:-1206,   arch:"less-change", emp:0.6},
+  {name:"Management of Companies",      jobs:0,       arch:"less-change", emp:2.4},
+  {name:"Arts & Entertainment",         jobs:3837,    arch:"less-change", emp:2.5},
+  {name:"Health Care",                  jobs:9542,    arch:"less-change", emp:22.7},
+  {name:"Information",                  jobs:73673,   arch:"reorganize",  emp:3.1},
+  {name:"Professional, Scientific & Tech", jobs:100982, arch:"less-change", emp:11.0},
+];
+
+const SCENARIOS = [
+  {label:"Status Quo",           net:-277855, pct:-0.19, color:"#0284c7"},
+  {label:"Capability Overhang",  net:-459821, pct:-0.32, color:"#7c3aed"},
+  {label:"Steady Diffusion",     net:-468994, pct:-0.33, color:"#d97706"},
+  {label:"Base Scenario",        net:-501055, pct:-0.35, color:"#0f766e", active:true},
+  {label:"Rapid Transformation", net:-691356, pct:-0.48, color:"#dc2626"},
+];
+
+const MC = {p10:-705453, p50:-444891, p90:-236758, mean:-460610};
+
+/* ---------- SCENARIO CHART ---------- */
+function renderScenarios() {
+  const el = document.getElementById('scenario-chart');
+  const maxAbs = 720000;
+  let html = `<div class="space-y-2">`;
+  SCENARIOS.forEach(s => {
+    const pct = (Math.abs(s.net) / maxAbs * 100).toFixed(1);
+    const bg = s.active ? 'bg-teal-50 rounded-lg px-3 py-2 -mx-3' : '';
+    const lbl = s.active ? `<strong>${s.label} ★</strong>` : s.label;
+    html += `
+      <div class="flex items-center gap-3 ${bg}">
+        <div class="w-44 text-right text-sm text-slate-600 shrink-0">${lbl}</div>
+        <div class="flex-1 bg-slate-100 rounded-full h-7 overflow-hidden">
+          <div class="h-7 rounded-full" style="width:${pct}%;background:${s.color};transition:width 0.6s ease"></div>
+        </div>
+        <div class="w-36 text-sm font-semibold shrink-0" style="color:${s.color}">
+          ${s.net.toLocaleString()} <span class="text-xs font-normal text-slate-400">(${s.pct}%)</span>
+        </div>
+      </div>`;
+  });
+  html += `</div>
+    <div class="flex gap-2 mt-3 text-xs text-slate-400">
+      <span>★ = active default &nbsp;·&nbsp; bars normalized to 720k max &nbsp;·&nbsp; pct of 144.5M private-sector baseline</span>
+    </div>`;
+  el.innerHTML = html;
+}
+
+/* ---------- SECTOR CHART (SVG) ---------- */
+function renderSectors() {
+  const W = 880, rowH = 26, headerH = 22, padB = 18;
+  const N = SECTORS.length;
+  const H = headerH + N * rowH + padB;
+
+  const nameW = 210;       // name column
+  const gapL = 6;
+  const leftZoneW = 350;   // px for max loss (274007)
+  const zeroX = nameW + gapL + leftZoneW;
+  const rightZoneW = 120;  // px for max gain (100982 → 100982/274007*350 = 128.8 → ~120 fits with tiny clip, but let's use 135)
+  const valW = 46;
+  const chipW = 62;
+  // total = 210+6+350+135+46+62 = 809 — fine for 880
+
+  const scale = 274007 / leftZoneW; // jobs per px
+
+  const archStyle = {
+    'auto-risk':   {fill:'#fef2f2',stroke:'#fecaca',text:'#dc2626',label:'auto-risk'},
+    'reorganize':  {fill:'#eff6ff',stroke:'#bfdbfe',text:'#1d4ed8',label:'reorganize'},
+    'less-change': {fill:'#f8fafc',stroke:'#e2e8f0',text:'#475569',label:'stable'},
+  };
+
+  let rows = '';
+  SECTORS.forEach((s, i) => {
+    const y = headerH + i * rowH;
+    const cy = y + rowH / 2;
+    const isLoss = s.jobs < 0;
+    const isGain = s.jobs > 0;
+    const abs = Math.abs(s.jobs);
+    const barPx = abs / scale;
+    const barX = isLoss ? zeroX - barPx : zeroX;
+    const barColor = isLoss ? '#ef4444' : isGain ? '#22c55e' : 'transparent';
+    const rowBg = i % 2 === 0 ? '#fafafa' : '#ffffff';
+    const a = archStyle[s.arch] || archStyle['less-change'];
+    const jobsLabel = s.jobs === 0 ? '—' : (s.jobs > 0 ? '+' : '') + Math.round(abs / 1000) + 'k';
+    const jobsColor = isLoss ? '#dc2626' : isGain ? '#16a34a' : '#94a3b8';
+    const chipX = zeroX + rightZoneW + 4;
+    const valX = zeroX + rightZoneW + 4;
+
+    rows += `
+      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${rowBg}"/>
+      <text x="${nameW}" y="${cy+4}" text-anchor="end" font-size="11" fill="#475569">${s.name}</text>
+      ${abs > 0 ? `<rect x="${barX}" y="${cy-7}" width="${Math.min(barPx,isGain?rightZoneW:leftZoneW)}" height="14" fill="${barColor}" rx="2" opacity="0.82"/>` : ''}
+      <text x="${valX}" y="${cy+4}" text-anchor="start" font-size="11" fill="${jobsColor}" font-weight="600">${jobsLabel}</text>
+      <rect x="${valX+40}" y="${cy-8}" width="${chipW-4}" height="16" fill="${a.fill}" stroke="${a.stroke}" stroke-width="1" rx="3"/>
+      <text x="${valX+40+(chipW-4)/2}" y="${cy+4}" text-anchor="middle" font-size="9" fill="${a.text}">${a.label}</text>
+    `;
+  });
+
+  // grid lines on loss side
+  const lossGridVals = [50000, 100000, 150000, 200000, 250000];
+  let grid = '';
+  lossGridVals.forEach(v => {
+    const gx = zeroX - v / scale;
+    grid += `
+      <line x1="${gx}" y1="${headerH}" x2="${gx}" y2="${H - padB}" stroke="#f1f5f9" stroke-width="1"/>
+      <text x="${gx}" y="${H}" text-anchor="middle" font-size="9" fill="#cbd5e1">-${v/1000}k</text>
+    `;
+  });
+  // zero label
+  grid += `<text x="${zeroX}" y="${H}" text-anchor="middle" font-size="9" fill="#94a3b8">0</text>`;
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="font-family:system-ui,-apple-system,sans-serif;min-width:600px">
+    <!-- header -->
+    <text x="${nameW}" y="14" text-anchor="end" font-size="9" fill="#94a3b8" font-weight="600">SECTOR</text>
+    <text x="${zeroX - leftZoneW/2}" y="14" text-anchor="middle" font-size="9" fill="#ef4444" font-weight="600">&#x2190; LOSSES</text>
+    <text x="${zeroX + rightZoneW/2}" y="14" text-anchor="middle" font-size="9" fill="#22c55e" font-weight="600">GAINS &#x2192;</text>
+    <!-- zero line -->
+    <line x1="${zeroX}" y1="${headerH}" x2="${zeroX}" y2="${H-padB}" stroke="#cbd5e1" stroke-width="1.5"/>
+    ${grid}
+    ${rows}
+  </svg>`;
+
+  document.getElementById('sector-chart').innerHTML = svg;
+}
+
+/* ---------- MONTE CARLO CHART (SVG) ---------- */
+function renderMC() {
+  const W = 800, H = 100;
+  const PAD = {l:60, r:30, t:24, b:28};
+  const chartW = W - PAD.l - PAD.r;
+
+  const minVal = -800000, maxVal = 0;
+  const toX = v => PAD.l + (v - minVal) / (maxVal - minVal) * chartW;
+
+  const xP10  = toX(MC.p10);
+  const xP50  = toX(MC.p50);
+  const xP90  = toX(MC.p90);
+  const xMean = toX(MC.mean);
+  const bandY = PAD.t + 12;
+  const bandH = 22;
+
+  // axis ticks
+  const ticks = [-800000,-700000,-600000,-500000,-400000,-300000,-200000,-100000,0];
+  let tickSvg = '';
+  ticks.forEach(t => {
+    const x = toX(t);
+    tickSvg += `
+      <line x1="${x}" y1="${PAD.t}" x2="${x}" y2="${H-PAD.b}" stroke="#f1f5f9" stroke-width="1"/>
+      <text x="${x}" y="${H-PAD.b+11}" text-anchor="middle" font-size="9" fill="#cbd5e1">${t===0?'0':t/1000+'k'}</text>`;
+  });
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="font-family:system-ui,-apple-system,sans-serif">
+    <defs>
+      <linearGradient id="mcg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#ef4444" stop-opacity="0.25"/>
+        <stop offset="60%" stop-color="#94a3b8" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#22c55e" stop-opacity="0.25"/>
+      </linearGradient>
+    </defs>
+    ${tickSvg}
+    <!-- P10–P90 band -->
+    <rect x="${xP10}" y="${bandY}" width="${xP90-xP10}" height="${bandH}" fill="url(#mcg)" rx="4"/>
+    <!-- P10 marker -->
+    <line x1="${xP10}" y1="${PAD.t+4}" x2="${xP10}" y2="${H-PAD.b-4}" stroke="#ef4444" stroke-width="2"/>
+    <text x="${xP10}" y="${PAD.t-2}" text-anchor="middle" font-size="9" fill="#ef4444" font-weight="600">P10</text>
+    <!-- P90 marker -->
+    <line x1="${xP90}" y1="${PAD.t+4}" x2="${xP90}" y2="${H-PAD.b-4}" stroke="#22c55e" stroke-width="2"/>
+    <text x="${xP90}" y="${PAD.t-2}" text-anchor="middle" font-size="9" fill="#22c55e" font-weight="600">P90</text>
+    <!-- Mean diamond -->
+    <polygon points="${xMean},${bandY-4} ${xMean+5},${bandY+bandH/2} ${xMean},${bandY+bandH+4} ${xMean-5},${bandY+bandH/2}" fill="#475569"/>
+    <text x="${xMean}" y="${PAD.t-2}" text-anchor="middle" font-size="9" fill="#475569" font-weight="600">mean</text>
+    <!-- P50 triangle -->
+    <polygon points="${xP50},${bandY-1} ${xP50+5},${bandY+bandH+3} ${xP50-5},${bandY+bandH+3}" fill="#0284c7"/>
+    <text x="${xP50}" y="${H-PAD.b+11}" text-anchor="middle" font-size="9" fill="#0284c7" font-weight="600">P50</text>
+  </svg>
+  <div class="flex gap-5 mt-1 text-xs text-slate-400 justify-center">
+    <span class="flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;background:#ef4444;border-radius:50%"></span>P10 pessimistic tail</span>
+    <span class="flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;background:#0284c7;border-radius:50%"></span>P50 median</span>
+    <span class="flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;background:#475569;transform:rotate(45deg)"></span>mean</span>
+    <span class="flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;background:#22c55e;border-radius:50%"></span>P90 optimistic tail</span>
+  </div>`;
+
+  document.getElementById('mc-chart').innerHTML = svg;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderScenarios();
+  renderSectors();
+  renderMC();
+});
+</script>
+</body>
+</html>
